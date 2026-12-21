@@ -1,0 +1,19 @@
+name: hybrid-heading-acme
+description: Heading-aware chunking + Hybrid RRF (BM25 + TF-IDF cosine) on Acme support docs.
+dataset_path: datasets/acme_support
+chunker:
+  kind: heading
+  chunk_size: 120
+  overlap: 20
+retriever:
+  kind: hybrid
+  top_k: 3
+  rrf_k: 60
+  bm25_weight: 0.55
+  tfidf_weight: 0.45
+provider:
+  kind: mock
+  model: mock-grounded-v1
+  mock_mode: grounded
+abstention_threshold: 0.45
+seed: 42

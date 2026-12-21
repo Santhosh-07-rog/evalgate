@@ -1,0 +1,14 @@
+# CI regression gate policy enforced by `evalgate gate`
+min_metrics:
+  pass_rate: 0.85
+  recall_at_k: 0.90
+  groundedness: 0.90
+  citation_accuracy: 0.85
+  abstention_accuracy: 0.90
+max_regression:
+  pass_rate: 0.05
+  recall_at_k: 0.05
+  groundedness: 0.05
+  citation_accuracy: 0.05
+max_latency_p95_ms: 250.0
+max_avg_cost_usd: 0.05

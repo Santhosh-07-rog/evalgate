@@ -1,0 +1,16 @@
+name: naive-regression-demo
+description: Intentionally degraded prompt mode used to prove the CI regression gate catches drops.
+dataset_path: datasets/acme_support
+chunker:
+  kind: fixed
+  chunk_size: 45
+  overlap: 8
+retriever:
+  kind: bm25
+  top_k: 2
+provider:
+  kind: mock
+  model: mock-naive-v1
+  mock_mode: naive
+abstention_threshold: 0.45
+seed: 42

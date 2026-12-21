@@ -1,0 +1,16 @@
+name: baseline-fixed-bm25
+description: Fixed-size chunking + Okapi BM25 lexical baseline on Acme enterprise support docs.
+dataset_path: datasets/acme_support
+chunker:
+  kind: fixed
+  chunk_size: 45
+  overlap: 8
+retriever:
+  kind: bm25
+  top_k: 3
+provider:
+  kind: mock
+  model: mock-grounded-v1
+  mock_mode: grounded
+abstention_threshold: 0.45
+seed: 42
