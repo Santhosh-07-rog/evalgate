@@ -129,6 +129,22 @@ def _cmd_calibrate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    try:
+        import uvicorn
+
+        from evalgate.api import create_app
+    except ImportError:
+        print(
+            "FastAPI extras not installed. Run: pip install -e '.[api]'",
+            file=sys.stderr,
+        )
+        return 1
+    app = create_app(history_dir=args.history_dir, configs_dir=args.configs_dir)
+    uvicorn.run(app, host=args.host, port=args.port)
+    return 0
+
+
 def _cmd_list_runs(args: argparse.Namespace) -> int:
     entries = list_run_summaries(args.history_dir)
     if args.json:
@@ -206,6 +222,13 @@ def build_parser() -> argparse.ArgumentParser:
     cal_p.add_argument("--history-dir", default=str(DEFAULT_HISTORY_DIR))
     cal_p.add_argument("--out", default=None, help="Optional Markdown report output path.")
     cal_p.set_defaults(func=_cmd_calibrate)
+
+    srv_p = sub.add_parser("serve", help="Start the FastAPI dashboard & REST API server.")
+    srv_p.add_argument("--host", default="127.0.0.1")
+    srv_p.add_argument("--port", type=int, default=8000)
+    srv_p.add_argument("--history-dir", default=str(DEFAULT_HISTORY_DIR))
+    srv_p.add_argument("--configs-dir", default="configs")
+    srv_p.set_defaults(func=_cmd_serve)
 
     ls_p = sub.add_parser("list-runs", help="List persisted evaluation runs.")
     ls_p.add_argument("--history-dir", default=str(DEFAULT_HISTORY_DIR))

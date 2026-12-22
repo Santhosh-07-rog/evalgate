@@ -1,0 +1,11 @@
+services:
+  evalgate:
+    build: .
+    container_name: evalgate-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./history:/app/history
+      - ./configs:/app/configs:ro
+      - ./datasets:/app/datasets:ro
+    restart: unless-stopped
