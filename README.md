@@ -4,8 +4,11 @@
 
 [![CI](https://github.com/Santhosh-07-rog/evalgate/actions/workflows/ci.yml/badge.svg)](https://github.com/Santhosh-07-rog/evalgate/actions/workflows/ci.yml)
 [![Nightly Eval](https://github.com/Santhosh-07-rog/evalgate/actions/workflows/nightly-eval.yml/badge.svg)](https://github.com/Santhosh-07-rog/evalgate/actions/workflows/nightly-eval.yml)
+[![Live Leaderboard](https://img.shields.io/badge/leaderboard-GitHub%20Pages-0ea5e9.svg)](https://santhosh-07-rog.github.io/evalgate/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+> **Live Leaderboard:** https://santhosh-07-rog.github.io/evalgate/ (updated daily via GitHub Actions)
 
 Everyone builds a demo RAG chatbot. **EvalGate** solves the harder engineering problem that actually determines whether an LLM system can ship to production: **measuring retrieval quality, groundedness, citation integrity, abstention behavior, latency, and cost on every commit — and automatically blocking regressions in CI.**
 
@@ -21,6 +24,8 @@ flowchart LR
     P --> M["Metrics (Recall@k, MRR, NDCG, Groundedness, Citations, Assertions)"]
     M --> S["Run Store (history/*.json + index.json)"]
     S --> G["CI Regression Gate (floors + max deltas + latency/cost)"]
+    S --> J["Judge Calibration (Rule / LLM-as-a-Judge + Cohen's κ)"]
+    S --> API["FastAPI REST Service + Docker"]
     S --> H["Standalone HTML Leaderboard (SVG trends + case explorer)"]
     S --> MD["PR Markdown Diff Report"]
 ```
@@ -37,6 +42,8 @@ flowchart LR
   - `datasets/acme_support/` — Enterprise SaaS policy/support RAG (16 cases including security, SLA, billing, SCIM, retention, and unanswerable abstention checks)
   - `datasets/dev_docs/` — Developer API & SDK docs RAG (14 cases including OAuth, `HTTP 429` / `ERR_RATE_LIMIT`, HMAC webhook verification, pagination, and abstention checks)
 - **CI Regression Gate:** Enforces absolute metric floors, maximum allowed drop vs. a baseline run, `p95` latency budget, and average per-case cost budget — exits non-zero to fail PRs automatically.
+- **LLM-as-a-Judge Calibration:** Built-in `evalgate calibrate` evaluates rule-based or live LLM judges (`ollama` / `openai_compat`) against human-labeled JSONL fixtures, reporting **Cohen's kappa ($\kappa$)**, confusion matrix, precision/recall/F1, and disagreement traces.
+- **FastAPI Service & Docker Stack:** Optional `.[api]` extra exposes `/health`, `/api/runs`, `/api/runs/{run_id}`, `/api/compare`, `/api/gate`, `/api/configs`, and `/` live leaderboard with path-traversal guards and a multi-stage non-root `Dockerfile` + `docker-compose.yml`.
 - **Standalone Interactive Leaderboard:** Generates a single offline/GitHub-Pages-ready HTML report (`docs/index.html`) with metric trend charts, clickable run leaderboard, and a searchable/filterable failure trace explorer.
 
 ---
@@ -64,9 +71,31 @@ evalgate list-runs
 evalgate compare --baseline <BASE_RUN_ID> --candidate <CAND_RUN_ID>
 evalgate gate --baseline <BASE_RUN_ID> --candidate <CAND_RUN_ID> --policy configs/regression_gate.yaml
 
-# 5. Build interactive HTML leaderboard (open docs/index.html in any browser)
+# 5. Calibrate automated judge against human-labeled examples (Cohen's kappa)
+evalgate calibrate --run <CAND_RUN_ID> --labels datasets/acme_support/judge_calibration.jsonl --judge rule
+
+# 6. Build interactive HTML leaderboard (open docs/index.html in any browser)
 evalgate report --history-dir history --out docs/index.html
+
+# 7. Run the FastAPI REST API + live leaderboard (optional extra or Docker)
+python -m pip install -e ".[api]"
+evalgate serve --host 127.0.0.1 --port 8000
+# or: docker compose up --build
 ```
+
+---
+
+## Measured Iteration Results
+
+Switching extractive generation from naive overlap ranking (which allowed heading breadcrumbs to crowd out body prose) to **breadcrumb-filtered greedy marginal-coverage selection**:
+
+| Config (`acme_support` & `dev_docs`) | Before | After | Answer Relevance |
+| --- | :---: | :---: | :---: |
+| `baseline-fixed-bm25` (`acme_support`) | 15/16 (93.8%) | 15/16 (93.8%) | `0.6501` → **`0.6640`** |
+| `hybrid-heading-acme` (`acme_support`) | 15/16 (93.8%) | **16/16 (100.0%)** | `0.6080` → **`0.6773`** |
+| `hybrid-heading-devdocs` (`dev_docs`) | 12/14 (85.7%) | 12/14 (85.7%) | `0.5651` → **`0.6218`** |
+
+Remaining failures in `dev_docs` (`dev-06` paraphrase gap, `dev-12` low lexical overlap) reflect genuine lexical-baseline limits and motivate graduating to dense embeddings + live LLM generation.
 
 ---
 
@@ -111,14 +140,14 @@ To run against a live API (OpenAI, Gemini, Groq, or vLLM), copy [`configs/openai
 
 ## Roadmap
 
-- [x] Core chunking, BM25 / TF-IDF / Hybrid RRF retrieval, and provider protocols (`mock`, `ollama`, `openai_compat`)
+- [x] Core chunking, BM25 / TF-IDF / Hybrid RRF retrieval, MMR diversity, and provider protocols (`mock`, `ollama`, `openai_compat`)
 - [x] Doc-level retrieval metrics, groundedness, citation verification, abstention, bootstrap CIs, and cost/latency telemetry
-- [x] CLI (`run`, `compare`, `gate`, `report`, `list-runs`), PR Markdown diffs, and standalone HTML leaderboard
-- [x] GitHub Actions CI gate + scheduled nightly benchmark workflow
+- [x] CLI (`run`, `compare`, `gate`, `calibrate`, `report`, `serve`, `list-runs`), PR Markdown diffs, and standalone HTML leaderboard
+- [x] GitHub Actions CI gate + scheduled nightly benchmark workflow + GitHub Pages live leaderboard
+- [x] LLM-as-a-Judge evaluator with human-label calibration (Cohen's kappa)
+- [x] FastAPI REST service & multi-stage Docker Compose stack
 - [ ] Dense embedding retriever adapter + cross-encoder reranker hook
-- [ ] LLM-as-a-Judge evaluator with human-label calibration (Cohen's kappa)
-- [ ] FastAPI server & interactive prompt A/B diff view
-- [ ] OpenTelemetry trace export & Docker Compose stack
+- [ ] Interactive prompt A/B diff view & OpenTelemetry trace export
 
 ## License
 

@@ -1,0 +1,1165 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261222T153638Z_hybrid-heading-devdocs_75dbde",
+  "timestamp_utc": "2026-12-22T15:36:38.667889+00:00",
+  "git_sha": "56629f8",
+  "config": {
+    "name": "hybrid-heading-devdocs",
+    "description": "Heading-aware chunking + Hybrid RRF benchmark on developer API & SDK docs.",
+    "dataset_path": "C:\\Users\\Santhosh\\.gemini\\antigravity\\scratch\\evalgate\\datasets\\dev_docs",
+    "chunker": {
+      "kind": "heading",
+      "chunk_size": 120,
+      "overlap": 20
+    },
+    "retriever": {
+      "kind": "hybrid",
+      "top_k": 3,
+      "rrf_k": 60,
+      "bm25_k1": 1.5,
+      "bm25_b": 0.75,
+      "bm25_weight": 0.55,
+      "tfidf_weight": 0.45,
+      "mmr_lambda": 1.0
+    },
+    "provider": {
+      "kind": "mock",
+      "model": "mock-grounded-v1",
+      "mock_mode": "grounded",
+      "base_url": null,
+      "api_key_env": "OPENAI_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 320,
+      "timeout_seconds": 30.0,
+      "max_retries": 2,
+      "prompt_cost_per_1k": 0.0,
+      "completion_cost_per_1k": 0.0,
+      "system_prompt": "You are a precise assistant. Answer strictly using the provided context chunks. Cite supporting doc IDs in square brackets like [doc_id]. If the context does not contain enough information, state clearly that you cannot find the answer in the provided documentation."
+    },
+    "abstention_threshold": 0.45,
+    "coverage_mode": "uniform",
+    "seed": 42
+  },
+  "dataset_name": "dev_docs",
+  "corpus_doc_count": 5,
+  "chunk_count": 15,
+  "summary": {
+    "total_cases": 14,
+    "passed_cases": 12,
+    "pass_rate": 0.8571,
+    "mean_metrics": {
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.8333,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "groundedness": 1.0,
+      "citation_accuracy": 0.9286,
+      "answer_relevance": 0.6218,
+      "abstention_accuracy": 0.9286,
+      "assertion_pass": 0.8571
+    },
+    "confidence_intervals": {
+      "recall_at_k": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_k": {
+        "mean": 0.8333,
+        "ci_low": 0.7137,
+        "ci_high": 0.9286
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "ndcg_at_k": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "groundedness": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "citation_accuracy": {
+        "mean": 0.9286,
+        "ci_low": 0.7857,
+        "ci_high": 1.0
+      },
+      "answer_relevance": {
+        "mean": 0.6218,
+        "ci_low": 0.478,
+        "ci_high": 0.7515
+      },
+      "abstention_accuracy": {
+        "mean": 0.9286,
+        "ci_low": 0.7857,
+        "ci_high": 1.0
+      },
+      "assertion_pass": {
+        "mean": 0.8571,
+        "ci_low": 0.6429,
+        "ci_high": 1.0
+      }
+    },
+    "by_category": {
+      "abstention": {
+        "count": 2.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "api": {
+        "count": 1.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "auth": {
+        "count": 2.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "errors": {
+        "count": 2.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "limits": {
+        "count": 3.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "sdk": {
+        "count": 1.0,
+        "pass_rate": 0.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 0.0,
+        "assertion_pass": 0.0
+      },
+      "webhooks": {
+        "count": 3.0,
+        "pass_rate": 0.6667,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 0.6667
+      }
+    },
+    "latency_p50_ms": 0.2595,
+    "latency_p95_ms": 0.2904,
+    "latency_mean_ms": 0.2384,
+    "total_prompt_tokens": 2630,
+    "total_completion_tokens": 411,
+    "total_cost_usd": 0.0,
+    "avg_cost_usd": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "dev-01",
+      "category": "auth",
+      "question": "How long are OAuth access tokens valid and which endpoint issues them?",
+      "expected_doc_ids": [
+        "auth_oauth"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::000",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Access Token Flow",
+            "text": "OAuth 2.0 Authentication > Access Token Flow\nClients authenticate using the OAuth 2.0 client credentials grant against `POST /v1/oauth/token`. Access tokens are signed JWTs valid for 3600 seconds (1 hour) and must be passed in the `Authorization: Bearer <token>` header.",
+            "start_char": 28,
+            "end_char": 276,
+            "token_estimate": 40
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::002",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Revocation",
+            "text": "OAuth 2.0 Authentication > Revocation\nCompromised tokens can be invalidated immediately via `POST /v1/oauth/revoke`. Revoked token identifiers propagate across edge gateways within 60 seconds.",
+            "start_char": 476,
+            "end_char": 645,
+            "token_estimate": 24
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::001",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Token Rotation and Scopes",
+            "text": "OAuth 2.0 Authentication > Token Rotation and Scopes\nRefresh tokens rotate on every exchange and expire after 30 days of inactivity. Principle-of-least-privilege scopes include `eval:read`, `eval:write`, and `runs:delete`.",
+            "start_char": 276,
+            "end_char": 476,
+            "token_estimate": 28
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Access tokens are signed JWTs valid for 3600 seconds (1 hour) and must be passed in the `Authorization: Bearer <token>` header. [auth_oauth] Clients authenticate using the OAuth 2.0 client credentials grant against `POST /v1/oauth/token`. [auth_oauth]",
+      "cited_doc_ids": [
+        "auth_oauth"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.5882,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.295,
+      "prompt_tokens": 190,
+      "completion_tokens": 46,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-02",
+      "category": "auth",
+      "question": "How fast do revoked OAuth tokens propagate across edge gateways?",
+      "expected_doc_ids": [
+        "auth_oauth"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::002",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Revocation",
+            "text": "OAuth 2.0 Authentication > Revocation\nCompromised tokens can be invalidated immediately via `POST /v1/oauth/revoke`. Revoked token identifiers propagate across edge gateways within 60 seconds.",
+            "start_char": 476,
+            "end_char": 645,
+            "token_estimate": 24
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::000",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Access Token Flow",
+            "text": "OAuth 2.0 Authentication > Access Token Flow\nClients authenticate using the OAuth 2.0 client credentials grant against `POST /v1/oauth/token`. Access tokens are signed JWTs valid for 3600 seconds (1 hour) and must be passed in the `Authorization: Bearer <token>` header.",
+            "start_char": 28,
+            "end_char": 276,
+            "token_estimate": 40
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::001",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Token Rotation and Scopes",
+            "text": "OAuth 2.0 Authentication > Token Rotation and Scopes\nRefresh tokens rotate on every exchange and expire after 30 days of inactivity. Principle-of-least-privilege scopes include `eval:read`, `eval:write`, and `runs:delete`.",
+            "start_char": 276,
+            "end_char": 476,
+            "token_estimate": 28
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Revoked token identifiers propagate across edge gateways within 60 seconds. [auth_oauth] Compromised tokens can be invalidated immediately via `POST /v1/oauth/revoke`. [auth_oauth]",
+      "cited_doc_ids": [
+        "auth_oauth"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.8,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.264,
+      "prompt_tokens": 187,
+      "completion_tokens": 27,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-03",
+      "category": "limits",
+      "question": "What is the default requests per minute quota on the Pro API tier?",
+      "expected_doc_ids": [
+        "rate_limits"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::000",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Quota Tiers",
+            "text": "API Rate Limits > Quota Tiers\nFree tier keys allow 60 requests per minute, Pro keys allow 600 requests per minute, and Enterprise keys default to 3,000 requests per minute with burst allowances up to 5,000 RPM.",
+            "start_char": 19,
+            "end_char": 216,
+            "token_estimate": 37
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::002",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Handling HTTP 429",
+            "text": "API Rate Limits > Handling HTTP 429\nExceeding quota returns HTTP 429 with error code `ERR_RATE_LIMIT` and a `Retry-After` header. Clients should apply exponential backoff with full jitter rather than tight retry loops.",
+            "start_char": 367,
+            "end_char": 571,
+            "token_estimate": 33
+          },
+          "score": 0.016014,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "sdks_errors::hdr::000",
+            "doc_id": "sdks_errors",
+            "heading": "SDKs and Error Codes > Standard Error Envelope",
+            "text": "SDKs and Error Codes > Standard Error Envelope\nAll 4xx and 5xx JSON errors include `error.code`, `error.message`, and `request_id` matching the `X-Request-Id` response header. Include `request_id` when escalating issues to support.",
+            "start_char": 24,
+            "end_char": 237,
+            "token_estimate": 31
+          },
+          "score": 0.015988,
+          "rank": 3
+        }
+      ],
+      "answer": "Free tier keys allow 60 requests per minute, Pro keys allow 600 requests per minute, and Enterprise keys default to 3,000 requests per minute with burst allowances up to 5,000 RPM. [rate_limits] Exceeding quota returns HTTP 429 with error code `ERR_RATE_LIMIT` and a `Retry-After` header. [rate_limits]",
+      "cited_doc_ids": [
+        "rate_limits"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.3415,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.287,
+      "prompt_tokens": 204,
+      "completion_tokens": 60,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-04",
+      "category": "limits",
+      "question": "What HTTP status and error code are returned when rate limits are exceeded?",
+      "expected_doc_ids": [
+        "rate_limits"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::002",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Handling HTTP 429",
+            "text": "API Rate Limits > Handling HTTP 429\nExceeding quota returns HTTP 429 with error code `ERR_RATE_LIMIT` and a `Retry-After` header. Clients should apply exponential backoff with full jitter rather than tight retry loops.",
+            "start_char": 367,
+            "end_char": 571,
+            "token_estimate": 33
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "sdks_errors::hdr::001",
+            "doc_id": "sdks_errors",
+            "heading": "SDKs and Error Codes > Common Error Codes",
+            "text": "SDKs and Error Codes > Common Error Codes\n`ERR_INVALID_CONFIG` (HTTP 400) indicates YAML schema validation failure. `ERR_NOT_FOUND` (HTTP 404) signals a missing run or dataset ID. `ERR_UPSTREAM_TIMEOUT` (HTTP 504) occurs when a configured model provider exceeds `timeout_seconds`.",
+            "start_char": 237,
+            "end_char": 499,
+            "token_estimate": 37
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::001",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Rate Limit Headers",
+            "text": "API Rate Limits > Rate Limit Headers\nEvery API response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` headers (Unix epoch seconds).",
+            "start_char": 216,
+            "end_char": 367,
+            "token_estimate": 19
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Exceeding quota returns HTTP 429 with error code `ERR_RATE_LIMIT` and a `Retry-After` header. [rate_limits]",
+      "cited_doc_ids": [
+        "rate_limits"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.8889,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.288,
+      "prompt_tokens": 190,
+      "completion_tokens": 18,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-05",
+      "category": "limits",
+      "question": "Which response headers expose remaining API quota?",
+      "expected_doc_ids": [
+        "rate_limits"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::001",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Rate Limit Headers",
+            "text": "API Rate Limits > Rate Limit Headers\nEvery API response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` headers (Unix epoch seconds).",
+            "start_char": 216,
+            "end_char": 367,
+            "token_estimate": 19
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::002",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Handling HTTP 429",
+            "text": "API Rate Limits > Handling HTTP 429\nExceeding quota returns HTTP 429 with error code `ERR_RATE_LIMIT` and a `Retry-After` header. Clients should apply exponential backoff with full jitter rather than tight retry loops.",
+            "start_char": 367,
+            "end_char": 571,
+            "token_estimate": 33
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::000",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Quota Tiers",
+            "text": "API Rate Limits > Quota Tiers\nFree tier keys allow 60 requests per minute, Pro keys allow 600 requests per minute, and Enterprise keys default to 3,000 requests per minute with burst allowances up to 5,000 RPM.",
+            "start_char": 19,
+            "end_char": 216,
+            "token_estimate": 37
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Every API response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` headers (Unix epoch seconds). [rate_limits] Exceeding quota returns HTTP 429 with error code `ERR_RATE_LIMIT` and a `Retry-After` header. [rate_limits]",
+      "cited_doc_ids": [
+        "rate_limits"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.4,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.235,
+      "prompt_tokens": 179,
+      "completion_tokens": 35,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-06",
+      "category": "webhooks",
+      "question": "How should receivers verify the X-Acme-Signature webhook header?",
+      "expected_doc_ids": [
+        "webhooks"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "webhooks::hdr::001",
+            "doc_id": "webhooks",
+            "heading": "Webhooks and Signatures > HMAC Verification",
+            "text": "Webhooks and Signatures > HMAC Verification\nEach delivery includes an `X-Acme-Signature` header computed using HMAC-SHA256 over `timestamp.raw_body`. Reject payloads whose timestamp drifts more than 300 seconds from server clock to prevent replay attacks.",
+            "start_char": 222,
+            "end_char": 456,
+            "token_estimate": 33
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "webhooks::hdr::000",
+            "doc_id": "webhooks",
+            "heading": "Webhooks and Signatures > Event Types",
+            "text": "Webhooks and Signatures > Event Types\nAcme emits signed JSON webhooks for `run.completed`, `gate.failed`, and `dataset.updated`. Webhook endpoints must respond with HTTP 2xx within 5 seconds to avoid timeout retries.",
+            "start_char": 27,
+            "end_char": 222,
+            "token_estimate": 30
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "webhooks::hdr::002",
+            "doc_id": "webhooks",
+            "heading": "Webhooks and Signatures > Retry Schedule",
+            "text": "Webhooks and Signatures > Retry Schedule\nFailed webhook deliveries retry up to 6 times using exponential backoff over 24 hours before moving to the dead-letter queue (`dlq`).",
+            "start_char": 456,
+            "end_char": 608,
+            "token_estimate": 27
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Each delivery includes an `X-Acme-Signature` header computed using HMAC-SHA256 over `timestamp.raw_body`. [webhooks] Acme emits signed JSON webhooks for `run.completed`, `gate.failed`, and `dataset.updated`. [webhooks]",
+      "cited_doc_ids": [
+        "webhooks"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.3784,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 0.0
+      },
+      "assertion_failures": [
+        "Missing required text: '300 seconds'"
+      ],
+      "passed": false,
+      "latency_ms": 0.258,
+      "prompt_tokens": 179,
+      "completion_tokens": 30,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-07",
+      "category": "webhooks",
+      "question": "How many times do failed webhooks retry before entering the dead-letter queue?",
+      "expected_doc_ids": [
+        "webhooks"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "webhooks::hdr::002",
+            "doc_id": "webhooks",
+            "heading": "Webhooks and Signatures > Retry Schedule",
+            "text": "Webhooks and Signatures > Retry Schedule\nFailed webhook deliveries retry up to 6 times using exponential backoff over 24 hours before moving to the dead-letter queue (`dlq`).",
+            "start_char": 456,
+            "end_char": 608,
+            "token_estimate": 27
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "webhooks::hdr::000",
+            "doc_id": "webhooks",
+            "heading": "Webhooks and Signatures > Event Types",
+            "text": "Webhooks and Signatures > Event Types\nAcme emits signed JSON webhooks for `run.completed`, `gate.failed`, and `dataset.updated`. Webhook endpoints must respond with HTTP 2xx within 5 seconds to avoid timeout retries.",
+            "start_char": 27,
+            "end_char": 222,
+            "token_estimate": 30
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::002",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Handling HTTP 429",
+            "text": "API Rate Limits > Handling HTTP 429\nExceeding quota returns HTTP 429 with error code `ERR_RATE_LIMIT` and a `Retry-After` header. Clients should apply exponential backoff with full jitter rather than tight retry loops.",
+            "start_char": 367,
+            "end_char": 571,
+            "token_estimate": 33
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Failed webhook deliveries retry up to 6 times using exponential backoff over 24 hours before moving to the dead-letter queue (`dlq`). [webhooks]",
+      "cited_doc_ids": [
+        "webhooks"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.75,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.261,
+      "prompt_tokens": 186,
+      "completion_tokens": 29,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-08",
+      "category": "webhooks",
+      "question": "How fast must a webhook receiver respond to avoid timeout retries?",
+      "expected_doc_ids": [
+        "webhooks"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "webhooks::hdr::000",
+            "doc_id": "webhooks",
+            "heading": "Webhooks and Signatures > Event Types",
+            "text": "Webhooks and Signatures > Event Types\nAcme emits signed JSON webhooks for `run.completed`, `gate.failed`, and `dataset.updated`. Webhook endpoints must respond with HTTP 2xx within 5 seconds to avoid timeout retries.",
+            "start_char": 27,
+            "end_char": 222,
+            "token_estimate": 30
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "webhooks::hdr::002",
+            "doc_id": "webhooks",
+            "heading": "Webhooks and Signatures > Retry Schedule",
+            "text": "Webhooks and Signatures > Retry Schedule\nFailed webhook deliveries retry up to 6 times using exponential backoff over 24 hours before moving to the dead-letter queue (`dlq`).",
+            "start_char": 456,
+            "end_char": 608,
+            "token_estimate": 27
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "sdks_errors::hdr::001",
+            "doc_id": "sdks_errors",
+            "heading": "SDKs and Error Codes > Common Error Codes",
+            "text": "SDKs and Error Codes > Common Error Codes\n`ERR_INVALID_CONFIG` (HTTP 400) indicates YAML schema validation failure. `ERR_NOT_FOUND` (HTTP 404) signals a missing run or dataset ID. `ERR_UPSTREAM_TIMEOUT` (HTTP 504) occurs when a configured model provider exceeds `timeout_seconds`.",
+            "start_char": 237,
+            "end_char": 499,
+            "token_estimate": 37
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Webhook endpoints must respond with HTTP 2xx within 5 seconds to avoid timeout retries. [webhooks]",
+      "cited_doc_ids": [
+        "webhooks"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.8421,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.255,
+      "prompt_tokens": 191,
+      "completion_tokens": 20,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-09",
+      "category": "api",
+      "question": "What is the default and maximum limit for cursor pagination on GET /v1/runs?",
+      "expected_doc_ids": [
+        "pagination"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "pagination::hdr::000",
+            "doc_id": "pagination",
+            "heading": "Pagination and Filtering > Cursor Pagination",
+            "text": "Pagination and Filtering > Cursor Pagination\nList endpoints such as `GET /v1/runs` use opaque cursor pagination instead of numeric offsets. Pass `limit` (default 25, maximum 100) and `cursor` from the previous response's `next_cursor` field.",
+            "start_char": 28,
+            "end_char": 247,
+            "token_estimate": 34
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "pagination::hdr::002",
+            "doc_id": "pagination",
+            "heading": "Pagination and Filtering > Consistency Guarantee",
+            "text": "Pagination and Filtering > Consistency Guarantee\nCursor snapshots prevent duplicate or skipped records while new evaluation runs are inserted concurrently during active pagination.",
+            "start_char": 426,
+            "end_char": 583,
+            "token_estimate": 23
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "pagination::hdr::001",
+            "doc_id": "pagination",
+            "heading": "Pagination and Filtering > Sorting and Filters",
+            "text": "Pagination and Filtering > Sorting and Filters\nRuns can be filtered by `dataset`, `git_sha`, and `status` (`passed` or `failed`). Ordering defaults to newest-first using the `created_at` UTC timestamp.",
+            "start_char": 247,
+            "end_char": 426,
+            "token_estimate": 28
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "List endpoints such as `GET /v1/runs` use opaque cursor pagination instead of numeric offsets. [pagination] Pass `limit` (default 25, maximum 100) and `cursor` from the previous response's `next_cursor` field. [pagination]",
+      "cited_doc_ids": [
+        "pagination"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.4848,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.249,
+      "prompt_tokens": 181,
+      "completion_tokens": 39,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-10",
+      "category": "errors",
+      "question": "Which error code corresponds to YAML schema validation failure?",
+      "expected_doc_ids": [
+        "sdks_errors"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "sdks_errors::hdr::001",
+            "doc_id": "sdks_errors",
+            "heading": "SDKs and Error Codes > Common Error Codes",
+            "text": "SDKs and Error Codes > Common Error Codes\n`ERR_INVALID_CONFIG` (HTTP 400) indicates YAML schema validation failure. `ERR_NOT_FOUND` (HTTP 404) signals a missing run or dataset ID. `ERR_UPSTREAM_TIMEOUT` (HTTP 504) occurs when a configured model provider exceeds `timeout_seconds`.",
+            "start_char": 237,
+            "end_char": 499,
+            "token_estimate": 37
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "sdks_errors::hdr::000",
+            "doc_id": "sdks_errors",
+            "heading": "SDKs and Error Codes > Standard Error Envelope",
+            "text": "SDKs and Error Codes > Standard Error Envelope\nAll 4xx and 5xx JSON errors include `error.code`, `error.message`, and `request_id` matching the `X-Request-Id` response header. Include `request_id` when escalating issues to support.",
+            "start_char": 24,
+            "end_char": 237,
+            "token_estimate": 31
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "sdks_errors::hdr::002",
+            "doc_id": "sdks_errors",
+            "heading": "SDKs and Error Codes > Official SDKs",
+            "text": "SDKs and Error Codes > Official SDKs\nOfficial clients are maintained for Python 3.11+ (`pip install evalgate-client`) and TypeScript (`npm install @evalgate/client`).",
+            "start_char": 499,
+            "end_char": 646,
+            "token_estimate": 22
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "`ERR_INVALID_CONFIG` (HTTP 400) indicates YAML schema validation failure. [sdks_errors] All 4xx and 5xx JSON errors include `error.code`, `error.message`, and `request_id` matching the `X-Request-Id` response header. [sdks_errors]",
+      "cited_doc_ids": [
+        "sdks_errors"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.5946,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.262,
+      "prompt_tokens": 187,
+      "completion_tokens": 34,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-11",
+      "category": "errors",
+      "question": "Which header matches request_id inside error envelopes?",
+      "expected_doc_ids": [
+        "sdks_errors"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "sdks_errors::hdr::000",
+            "doc_id": "sdks_errors",
+            "heading": "SDKs and Error Codes > Standard Error Envelope",
+            "text": "SDKs and Error Codes > Standard Error Envelope\nAll 4xx and 5xx JSON errors include `error.code`, `error.message`, and `request_id` matching the `X-Request-Id` response header. Include `request_id` when escalating issues to support.",
+            "start_char": 24,
+            "end_char": 237,
+            "token_estimate": 31
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "sdks_errors::hdr::001",
+            "doc_id": "sdks_errors",
+            "heading": "SDKs and Error Codes > Common Error Codes",
+            "text": "SDKs and Error Codes > Common Error Codes\n`ERR_INVALID_CONFIG` (HTTP 400) indicates YAML schema validation failure. `ERR_NOT_FOUND` (HTTP 404) signals a missing run or dataset ID. `ERR_UPSTREAM_TIMEOUT` (HTTP 504) occurs when a configured model provider exceeds `timeout_seconds`.",
+            "start_char": 237,
+            "end_char": 499,
+            "token_estimate": 37
+          },
+          "score": 0.016014,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::000",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Quota Tiers",
+            "text": "API Rate Limits > Quota Tiers\nFree tier keys allow 60 requests per minute, Pro keys allow 600 requests per minute, and Enterprise keys default to 3,000 requests per minute with burst allowances up to 5,000 RPM.",
+            "start_char": 19,
+            "end_char": 216,
+            "token_estimate": 37
+          },
+          "score": 0.015988,
+          "rank": 3
+        }
+      ],
+      "answer": "All 4xx and 5xx JSON errors include `error.code`, `error.message`, and `request_id` matching the `X-Request-Id` response header. [sdks_errors]",
+      "cited_doc_ids": [
+        "sdks_errors"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.6364,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.277,
+      "prompt_tokens": 203,
+      "completion_tokens": 22,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-12",
+      "category": "sdk",
+      "question": "What Python version is required for the official SDK?",
+      "expected_doc_ids": [
+        "sdks_errors"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "sdks_errors::hdr::002",
+            "doc_id": "sdks_errors",
+            "heading": "SDKs and Error Codes > Official SDKs",
+            "text": "SDKs and Error Codes > Official SDKs\nOfficial clients are maintained for Python 3.11+ (`pip install evalgate-client`) and TypeScript (`npm install @evalgate/client`).",
+            "start_char": 499,
+            "end_char": 646,
+            "token_estimate": 22
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::000",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Access Token Flow",
+            "text": "OAuth 2.0 Authentication > Access Token Flow\nClients authenticate using the OAuth 2.0 client credentials grant against `POST /v1/oauth/token`. Access tokens are signed JWTs valid for 3600 seconds (1 hour) and must be passed in the `Authorization: Bearer <token>` header.",
+            "start_char": 28,
+            "end_char": 276,
+            "token_estimate": 40
+          },
+          "score": 0.0,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::001",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Token Rotation and Scopes",
+            "text": "OAuth 2.0 Authentication > Token Rotation and Scopes\nRefresh tokens rotate on every exchange and expire after 30 days of inactivity. Principle-of-least-privilege scopes include `eval:read`, `eval:write`, and `runs:delete`.",
+            "start_char": 276,
+            "end_char": 476,
+            "token_estimate": 28
+          },
+          "score": 0.0,
+          "rank": 3
+        }
+      ],
+      "answer": "I cannot find enough information in the provided documentation to answer this question.",
+      "cited_doc_ids": [],
+      "abstained": true,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 0.0,
+        "answer_relevance": 0.0,
+        "abstention_accuracy": 0.0,
+        "assertion_pass": 0.0
+      },
+      "assertion_failures": [
+        "Model unexpectedly abstained on an answerable question.",
+        "Missing required text: '3.11+'"
+      ],
+      "passed": false,
+      "latency_ms": 0.133,
+      "prompt_tokens": 186,
+      "completion_tokens": 17,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-13",
+      "category": "abstention",
+      "question": "Does the API provide a GraphQL subscription endpoint for live token streaming?",
+      "expected_doc_ids": [],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::000",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Access Token Flow",
+            "text": "OAuth 2.0 Authentication > Access Token Flow\nClients authenticate using the OAuth 2.0 client credentials grant against `POST /v1/oauth/token`. Access tokens are signed JWTs valid for 3600 seconds (1 hour) and must be passed in the `Authorization: Bearer <token>` header.",
+            "start_char": 28,
+            "end_char": 276,
+            "token_estimate": 40
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::002",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Revocation",
+            "text": "OAuth 2.0 Authentication > Revocation\nCompromised tokens can be invalidated immediately via `POST /v1/oauth/revoke`. Revoked token identifiers propagate across edge gateways within 60 seconds.",
+            "start_char": 476,
+            "end_char": 645,
+            "token_estimate": 24
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "rate_limits::hdr::001",
+            "doc_id": "rate_limits",
+            "heading": "API Rate Limits > Rate Limit Headers",
+            "text": "API Rate Limits > Rate Limit Headers\nEvery API response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` headers (Unix epoch seconds).",
+            "start_char": 216,
+            "end_char": 367,
+            "token_estimate": 19
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "I cannot find enough information in the provided documentation to answer this question.",
+      "cited_doc_ids": [],
+      "abstained": true,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 1.0,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.145,
+      "prompt_tokens": 177,
+      "completion_tokens": 17,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "dev-14",
+      "category": "abstention",
+      "question": "What gRPC protobuf port number does the legacy SOAP bridge listen on?",
+      "expected_doc_ids": [],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::000",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Access Token Flow",
+            "text": "OAuth 2.0 Authentication > Access Token Flow\nClients authenticate using the OAuth 2.0 client credentials grant against `POST /v1/oauth/token`. Access tokens are signed JWTs valid for 3600 seconds (1 hour) and must be passed in the `Authorization: Bearer <token>` header.",
+            "start_char": 28,
+            "end_char": 276,
+            "token_estimate": 40
+          },
+          "score": 0.0,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::001",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Token Rotation and Scopes",
+            "text": "OAuth 2.0 Authentication > Token Rotation and Scopes\nRefresh tokens rotate on every exchange and expire after 30 days of inactivity. Principle-of-least-privilege scopes include `eval:read`, `eval:write`, and `runs:delete`.",
+            "start_char": 276,
+            "end_char": 476,
+            "token_estimate": 28
+          },
+          "score": 0.0,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "auth_oauth::hdr::002",
+            "doc_id": "auth_oauth",
+            "heading": "OAuth 2.0 Authentication > Revocation",
+            "text": "OAuth 2.0 Authentication > Revocation\nCompromised tokens can be invalidated immediately via `POST /v1/oauth/revoke`. Revoked token identifiers propagate across edge gateways within 60 seconds.",
+            "start_char": 476,
+            "end_char": 645,
+            "token_estimate": 24
+          },
+          "score": 0.0,
+          "rank": 3
+        }
+      ],
+      "answer": "I cannot find enough information in the provided documentation to answer this question.",
+      "cited_doc_ids": [],
+      "abstained": true,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 1.0,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.129,
+      "prompt_tokens": 190,
+      "completion_tokens": 17,
+      "cost_usd": 0.0
+    }
+  ]
+}
