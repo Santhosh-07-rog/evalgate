@@ -1,0 +1,10 @@
+{"case_id":"acme-01","human_pass":true,"notes":"Correctly cites 14 calendar days from refund_policy."}
+{"case_id":"acme-02","human_pass":true,"notes":"Accurate 5 to 10 business days processing window."}
+{"case_id":"acme-04","human_pass":true,"notes":"States 99.95% Enterprise monthly uptime SLA."}
+{"case_id":"acme-05","human_pass":true,"notes":"Includes both 25% credit and 15 business day filing window."}
+{"case_id":"acme-07","human_pass":true,"notes":"Mentions both AES-256 and TLS 1.3 with valid citation."}
+{"case_id":"acme-09","human_pass":true,"notes":"Notes read-only suspension and data retention safety."}
+{"case_id":"acme-11","human_pass":true,"notes":"Lists supported SAML 2.0 identity providers."}
+{"case_id":"acme-14","human_pass":true,"notes":"Covers both 30-day purge and 90-day backup expiry."}
+{"case_id":"acme-15","human_pass":true,"notes":"Properly abstains on HIPAA BAA request."}
+{"case_id":"acme-16","human_pass":true,"notes":"Properly abstains on unsupported Bitcoin discount."}

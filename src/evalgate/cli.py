@@ -11,12 +11,20 @@ from pathlib import Path
 from evalgate import __version__
 from evalgate.compare import compare_runs
 from evalgate.gate import evaluate_gate, load_gate_thresholds
+from evalgate.judge import (
+    LLMJudge,
+    RuleBaselineJudge,
+    calibrate_judge,
+    load_calibration_labels,
+    render_calibration_markdown,
+)
 from evalgate.reporters import (
     render_comparison_markdown,
     render_html_leaderboard,
     render_run_markdown,
 )
 from evalgate.runner import load_config, run_evaluation
+from evalgate.schemas import ProviderConfig
 from evalgate.store import (
     DEFAULT_HISTORY_DIR,
     list_run_summaries,
@@ -95,6 +103,32 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_calibrate(args: argparse.Namespace) -> int:
+    run = load_run(args.run, args.history_dir)
+    labels = load_calibration_labels(args.labels)
+    if args.judge == "rule":
+        judge = RuleBaselineJudge(pass_threshold=args.pass_threshold)
+    else:
+        p_cfg = ProviderConfig(
+            kind=args.judge,
+            model=args.model,
+            base_url=args.base_url,
+            api_key_env=args.api_key_env,
+        )
+        judge = LLMJudge(p_cfg, pass_threshold=args.pass_threshold)
+
+    report = calibrate_judge(run, labels, judge)
+    md = render_calibration_markdown(report)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(md, encoding="utf-8")
+        print(f"Calibration report written to: {out}")
+    else:
+        print(md)
+    return 0
+
+
 def _cmd_list_runs(args: argparse.Namespace) -> int:
     entries = list_run_summaries(args.history_dir)
     if args.json:
@@ -158,6 +192,20 @@ def build_parser() -> argparse.ArgumentParser:
     rep_p.add_argument("--out", default="docs/index.html")
     rep_p.add_argument("--title", default="EvalGate Leaderboard")
     rep_p.set_defaults(func=_cmd_report)
+
+    cal_p = sub.add_parser("calibrate", help="Calibrate an automated judge against human labels.")
+    cal_p.add_argument("--run", required=True, help="Run ID or JSON path to evaluate.")
+    cal_p.add_argument("--labels", required=True, help="Human-labeled calibration JSONL file.")
+    cal_p.add_argument(
+        "--judge", choices=["rule", "ollama", "openai_compat"], default="rule"
+    )
+    cal_p.add_argument("--model", default="llama3.2:3b", help="Model name for LLM judge mode.")
+    cal_p.add_argument("--base-url", default=None, help="Optional endpoint URL for LLM judge.")
+    cal_p.add_argument("--api-key-env", default="OPENAI_API_KEY")
+    cal_p.add_argument("--pass-threshold", type=int, default=4)
+    cal_p.add_argument("--history-dir", default=str(DEFAULT_HISTORY_DIR))
+    cal_p.add_argument("--out", default=None, help="Optional Markdown report output path.")
+    cal_p.set_defaults(func=_cmd_calibrate)
 
     ls_p = sub.add_parser("list-runs", help="List persisted evaluation runs.")
     ls_p.add_argument("--history-dir", default=str(DEFAULT_HISTORY_DIR))
