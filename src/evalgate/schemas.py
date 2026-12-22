@@ -11,6 +11,7 @@ ChunkerKind = Literal["fixed", "recursive", "heading"]
 RetrieverKind = Literal["bm25", "tfidf", "hybrid"]
 ProviderKind = Literal["mock", "ollama", "openai_compat"]
 MockMode = Literal["grounded", "naive", "hallucinating"]
+CoverageMode = Literal["uniform", "idf"]
 
 
 class Document(BaseModel):
@@ -97,6 +98,7 @@ class RetrieverConfig(BaseModel):
     bm25_b: float = Field(default=0.75, ge=0.0, le=1.0)
     bm25_weight: float = Field(default=0.55, ge=0.0, le=1.0)
     tfidf_weight: float = Field(default=0.45, ge=0.0, le=1.0)
+    mmr_lambda: float = Field(default=1.0, ge=0.0, le=1.0)
 
 
 class ProviderConfig(BaseModel):
@@ -129,6 +131,7 @@ class EvalConfig(BaseModel):
     retriever: RetrieverConfig = Field(default_factory=RetrieverConfig)
     provider: ProviderConfig = Field(default_factory=ProviderConfig)
     abstention_threshold: float = Field(default=0.18, ge=0.0, le=5.0)
+    coverage_mode: CoverageMode = "uniform"
     seed: int = 42
 
 

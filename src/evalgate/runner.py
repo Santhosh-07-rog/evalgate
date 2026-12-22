@@ -16,7 +16,11 @@ from evalgate.metrics.generation import score_generation
 from evalgate.metrics.retrieval import score_retrieval
 from evalgate.metrics.stats import bootstrap_mean_ci, estimate_cost_usd, percentile
 from evalgate.providers import build_provider
-from evalgate.retrievers import build_retriever, compute_evidence_coverage
+from evalgate.retrievers import (
+    build_retriever,
+    compute_evidence_coverage,
+    compute_idf_evidence_coverage,
+)
 from evalgate.schemas import CaseResult, EvalConfig, EvalRun, MetricCI, RunSummary
 
 _CORE_METRICS = (
@@ -138,7 +142,10 @@ def run_evaluation(
     for case in cases:
         t0 = time.perf_counter()
         retrieved = retriever.retrieve(case.question, config.retriever.top_k)
-        evidence_cov = compute_evidence_coverage(case.question, retrieved)
+        if config.coverage_mode == "idf":
+            evidence_cov = compute_idf_evidence_coverage(case.question, retrieved, chunks)
+        else:
+            evidence_cov = compute_evidence_coverage(case.question, retrieved)
         generation = provider.generate(case.question, retrieved, evidence_cov)
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
 

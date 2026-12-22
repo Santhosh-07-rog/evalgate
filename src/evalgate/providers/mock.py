@@ -19,9 +19,13 @@ def _extract_best_sentences(
     retrieved: list[RetrievedChunk],
     limit: int = 3,
 ) -> list[tuple[str, str]]:
-    """Rank sentences across retrieved chunks by query overlap and return (doc_id, sentence)."""
+    """Select sentences via greedy marginal-coverage over distinct query terms.
+
+    Unlike pure overlap ranking, marginal-gain selection discounts terms already
+    covered by earlier sentences so multi-part questions capture all supporting clauses.
+    """
     q_terms = set(tokenize(question))
-    candidates: list[tuple[float, int, str, str]] = []
+    pool: list[tuple[int, str, str, set[str], int]] = []
     order = 0
 
     for item in retrieved:
@@ -29,30 +33,50 @@ def _extract_best_sentences(
             continue
         raw_lines = [ln.strip() for ln in _SENTENCE_SPLIT.split(item.chunk.text) if ln.strip()]
         for line in raw_lines:
-            cleaned = line.lstrip("#-*> ").strip()
-            if len(cleaned) < 12 or cleaned.startswith("|---"):
+            # Skip synthetic breadcrumb lines (e.g., "Title > Section") and markdown headers.
+            if line.startswith("#"):
+                continue
+            cleaned = line.lstrip("-*> ").strip()
+            if (
+                len(cleaned) < 12
+                or cleaned.startswith("|---")
+                or (item.chunk.heading and cleaned == item.chunk.heading)
+                or " > " in cleaned
+            ):
                 continue
             s_terms = set(tokenize(cleaned))
             if not s_terms:
                 continue
-            overlap = len(q_terms & s_terms)
-            # Favor sentences with higher query match, lightly boosted by chunk rank.
-            score = overlap + (0.25 / item.rank)
-            if overlap > 0:
-                candidates.append((score, -order, item.chunk.doc_id, cleaned))
+            overlap_terms = q_terms & s_terms
+            if overlap_terms:
+                pool.append((item.rank, item.chunk.doc_id, cleaned, overlap_terms, order))
             order += 1
 
-    candidates.sort(reverse=True)
     selected: list[tuple[str, str]] = []
     seen: set[str] = set()
-    for _, _, doc_id, sent in candidates:
-        key = sent.lower()
-        if key in seen:
-            continue
-        seen.add(key)
-        selected.append((doc_id, sent))
-        if len(selected) >= limit:
+    covered: set[str] = set()
+
+    for _ in range(limit):
+        best_idx = -1
+        best_key = (-1.0, -1, 0)
+        for idx, (rank, _, sent, overlap_terms, pos) in enumerate(pool):
+            if sent.lower() in seen:
+                continue
+            fresh = len(overlap_terms - covered)
+            repeated = len(overlap_terms & covered)
+            if fresh == 0 and selected:
+                continue
+            gain = fresh + 0.15 * repeated + (0.25 / rank)
+            key = (gain, fresh, -pos)
+            if key > best_key:
+                best_key = key
+                best_idx = idx
+        if best_idx < 0:
             break
+        _, doc_id, sent, overlap_terms, _ = pool[best_idx]
+        seen.add(sent.lower())
+        covered.update(overlap_terms)
+        selected.append((doc_id, sent))
     return selected
 
 

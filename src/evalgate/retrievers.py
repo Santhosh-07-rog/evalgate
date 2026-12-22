@@ -38,34 +38,53 @@ _STOPWORDS = frozenset(
         "on",
         "or",
         "our",
+        "should",
+        "that",
         "the",
+        "their",
+        "them",
+        "they",
         "this",
         "to",
         "us",
+        "was",
         "we",
+        "were",
         "what",
         "when",
         "where",
         "which",
+        "while",
         "who",
         "why",
         "will",
         "with",
+        "would",
         "you",
         "your",
+        "could",
+        "has",
+        "have",
+        "had",
+        "into",
+        "must",
     }
 )
 
 
 def tokenize(text: str, drop_stopwords: bool = True) -> list[str]:
     """Lowercase tokenizer preserving codes/versions like `http`, `429`, `99.9`, `x-api-key`."""
-    raw = _TOKEN_RE.findall(text.lower())
+    # Strip trailing possessive apostrophe-s before regex scanning to avoid stray `s` tokens.
+    normalized = re.sub(r"['’]s\b", "", text.lower())
+    raw = _TOKEN_RE.findall(normalized)
     tokens: list[str] = []
     for tok in raw:
         # Emit full identifier AND constituent sub-parts for hyphen/underscore codes.
         parts = [p for p in re.split(r"[_-]", tok) if p] if ("_" in tok or "-" in tok) else [tok]
         candidates = [tok, *parts] if len(parts) > 1 else parts
         for item in candidates:
+            if len(item) == 1 and not item.isdigit():
+                continue
             if drop_stopwords and item in _STOPWORDS:
                 continue
             tokens.append(_light_stem(item))
@@ -211,7 +230,11 @@ class TfIdfCosineRetriever:
 
 
 class HybridRRFRetriever:
-    """Combines BM25 and TF-IDF cosine rankings using weighted Reciprocal Rank Fusion."""
+    """Combines BM25 and TF-IDF cosine rankings using weighted Reciprocal Rank Fusion.
+
+    When `config.mmr_lambda < 1.0`, applies Maximal Marginal Relevance (MMR) reranking
+    over the fused candidate pool to reduce near-duplicate chunks across sections.
+    """
 
     def __init__(self, chunks: list[Chunk], config: RetrieverConfig) -> None:
         self._chunks = chunks
@@ -220,6 +243,8 @@ class HybridRRFRetriever:
         self._rrf_k = config.rrf_k
         self._bm25_weight = config.bm25_weight
         self._tfidf_weight = config.tfidf_weight
+        self._mmr_lambda = config.mmr_lambda
+        self._chunk_term_sets = [set(tokenize(chunk.text)) for chunk in chunks]
 
     def retrieve(self, query: str, top_k: int) -> list[RetrievedChunk]:
         if not self._chunks:
@@ -238,11 +263,55 @@ class HybridRRFRetriever:
             if tfidf_scores[idx] > 0:
                 fused[idx] += self._tfidf_weight / (self._rrf_k + rank)
 
-        ranked = sorted(range(len(self._chunks)), key=lambda i: (-fused[i], -bm25_scores[i], i))
+        pool_order = sorted(range(len(self._chunks)), key=lambda i: (-fused[i], -bm25_scores[i], i))
+        if self._mmr_lambda >= 1.0 or top_k <= 1:
+            chosen = pool_order[:top_k]
+        else:
+            chosen = _mmr_select(
+                pool=pool_order[: max(top_k * 4, top_k)],
+                scores=fused,
+                term_sets=self._chunk_term_sets,
+                top_k=top_k,
+                lam=self._mmr_lambda,
+            )
         return [
             RetrievedChunk(chunk=self._chunks[i], score=round(fused[i], 6), rank=rank)
-            for rank, i in enumerate(ranked[:top_k], start=1)
+            for rank, i in enumerate(chosen, start=1)
         ]
+
+
+def _jaccard(a: set[str], b: set[str]) -> float:
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def _mmr_select(
+    pool: list[int],
+    scores: list[float],
+    term_sets: list[set[str]],
+    top_k: int,
+    lam: float,
+) -> list[int]:
+    """Select top-k indices balancing relevance (lambda) against redundancy (1 - lambda)."""
+    if not pool:
+        return []
+    max_score = max((scores[i] for i in pool), default=0.0) or 1.0
+    remaining = list(pool)
+    selected: list[int] = [remaining.pop(0)]
+
+    while remaining and len(selected) < top_k:
+        best_pos = 0
+        best_val = float("-inf")
+        for pos, idx in enumerate(remaining):
+            norm_rel = scores[idx] / max_score
+            redundancy = max(_jaccard(term_sets[idx], term_sets[s]) for s in selected)
+            mmr = lam * norm_rel - (1.0 - lam) * redundancy
+            if mmr > best_val:
+                best_val = mmr
+                best_pos = pos
+        selected.append(remaining.pop(best_pos))
+    return selected
 
 
 def compute_evidence_coverage(query: str, retrieved: list[RetrievedChunk]) -> float:
@@ -254,6 +323,35 @@ def compute_evidence_coverage(query: str, retrieved: list[RetrievedChunk]) -> fl
     for item in retrieved:
         context_terms.update(tokenize(item.chunk.text))
     return len(q_terms & context_terms) / len(q_terms)
+
+
+def compute_idf_evidence_coverage(
+    query: str,
+    retrieved: list[RetrievedChunk],
+    corpus_chunks: list[Chunk],
+) -> float:
+    """IDF-weighted [0, 1] query coverage giving rare domain terms higher weight."""
+    q_terms = set(tokenize(query))
+    if not q_terms or not retrieved:
+        return 0.0
+    n_chunks = len(corpus_chunks)
+    df: Counter[str] = Counter()
+    for chunk in corpus_chunks:
+        for term in set(tokenize(chunk.text)):
+            df[term] += 1
+
+    context_terms: set[str] = set()
+    for item in retrieved:
+        context_terms.update(tokenize(item.chunk.text))
+
+    total_w = 0.0
+    hit_w = 0.0
+    for term in q_terms:
+        weight = math.log((1.0 + n_chunks) / (1.0 + df.get(term, 0))) + 1.0
+        total_w += weight
+        if term in context_terms:
+            hit_w += weight
+    return (hit_w / total_w) if total_w > 0 else 0.0
 
 
 def build_retriever(chunks: list[Chunk], config: RetrieverConfig) -> Retriever:
