@@ -8,7 +8,9 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ChunkerKind = Literal["fixed", "recursive", "heading"]
-RetrieverKind = Literal["bm25", "tfidf", "hybrid"]
+RetrieverKind = Literal["bm25", "tfidf", "dense", "hybrid"]
+EmbeddingKind = Literal["char_ngram", "ollama", "openai_compat"]
+RerankerKind = Literal["none", "lexical_overlap"]
 ProviderKind = Literal["mock", "ollama", "openai_compat"]
 MockMode = Literal["grounded", "naive", "hallucinating"]
 CoverageMode = Literal["uniform", "idf"]
@@ -90,6 +92,16 @@ class ChunkerConfig(BaseModel):
         return self
 
 
+class EmbeddingConfig(BaseModel):
+    kind: EmbeddingKind = "char_ngram"
+    model: str = "hash-ngram-256"
+    dimensions: int = Field(default=256, ge=16, le=4096)
+    base_url: str | None = None
+    api_key_env: str = "OPENAI_API_KEY"
+    timeout_seconds: float = Field(default=30.0, gt=0.0, le=300.0)
+    max_retries: int = Field(default=2, ge=0, le=6)
+
+
 class RetrieverConfig(BaseModel):
     kind: RetrieverKind = "hybrid"
     top_k: int = Field(default=3, ge=1, le=20)
@@ -98,7 +110,11 @@ class RetrieverConfig(BaseModel):
     bm25_b: float = Field(default=0.75, ge=0.0, le=1.0)
     bm25_weight: float = Field(default=0.55, ge=0.0, le=1.0)
     tfidf_weight: float = Field(default=0.45, ge=0.0, le=1.0)
+    dense_weight: float = Field(default=0.0, ge=0.0, le=1.0)
     mmr_lambda: float = Field(default=1.0, ge=0.0, le=1.0)
+    embedding: EmbeddingConfig = Field(default_factory=EmbeddingConfig)
+    reranker: RerankerKind = "none"
+    rerank_candidates: int = Field(default=10, ge=1, le=50)
 
 
 class ProviderConfig(BaseModel):

@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from typing import Protocol
 
+from evalgate.embeddings import EmbeddingProvider, build_embedder, cosine_similarity
 from evalgate.schemas import Chunk, RetrievedChunk, RetrieverConfig
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+(?:[._-][a-z0-9]+)*")
@@ -229,9 +230,33 @@ class TfIdfCosineRetriever:
         ]
 
 
-class HybridRRFRetriever:
-    """Combines BM25 and TF-IDF cosine rankings using weighted Reciprocal Rank Fusion.
+class DenseCosineRetriever:
+    """Dense vector retriever scoring chunks by cosine similarity over embeddings."""
 
+    def __init__(self, chunks: list[Chunk], embedder: EmbeddingProvider) -> None:
+        self._chunks = chunks
+        self._embedder = embedder
+        self._doc_vecs = embedder.embed([chunk.text for chunk in chunks]) if chunks else []
+
+    def score_all(self, query: str) -> list[float]:
+        if not self._chunks or not query.strip():
+            return [0.0] * len(self._chunks)
+        q_vec = self._embedder.embed([query])[0]
+        return [cosine_similarity(q_vec, d_vec) for d_vec in self._doc_vecs]
+
+    def retrieve(self, query: str, top_k: int) -> list[RetrievedChunk]:
+        scores = self.score_all(query)
+        ranked = sorted(range(len(self._chunks)), key=lambda i: (-scores[i], i))[:top_k]
+        return [
+            RetrievedChunk(chunk=self._chunks[i], score=round(scores[i], 6), rank=rank)
+            for rank, i in enumerate(ranked, start=1)
+        ]
+
+
+class HybridRRFRetriever:
+    """Combines BM25, TF-IDF cosine, and optional dense embeddings via weighted RRF.
+
+    When `config.dense_weight > 0`, fuses all three ranking signals (3-way hybrid).
     When `config.mmr_lambda < 1.0`, applies Maximal Marginal Relevance (MMR) reranking
     over the fused candidate pool to reduce near-duplicate chunks across sections.
     """
@@ -240,9 +265,15 @@ class HybridRRFRetriever:
         self._chunks = chunks
         self._bm25 = BM25Retriever(chunks, k1=config.bm25_k1, b=config.bm25_b)
         self._tfidf = TfIdfCosineRetriever(chunks)
+        self._dense = (
+            DenseCosineRetriever(chunks, build_embedder(config.embedding))
+            if config.dense_weight > 0.0
+            else None
+        )
         self._rrf_k = config.rrf_k
         self._bm25_weight = config.bm25_weight
         self._tfidf_weight = config.tfidf_weight
+        self._dense_weight = config.dense_weight
         self._mmr_lambda = config.mmr_lambda
         self._chunk_term_sets = [set(tokenize(chunk.text)) for chunk in chunks]
 
@@ -262,6 +293,12 @@ class HybridRRFRetriever:
         for rank, idx in enumerate(tfidf_order, start=1):
             if tfidf_scores[idx] > 0:
                 fused[idx] += self._tfidf_weight / (self._rrf_k + rank)
+        if self._dense is not None:
+            dense_scores = self._dense.score_all(query)
+            dense_order = sorted(range(len(self._chunks)), key=lambda i: (-dense_scores[i], i))
+            for rank, idx in enumerate(dense_order, start=1):
+                if dense_scores[idx] > 0:
+                    fused[idx] += self._dense_weight / (self._rrf_k + rank)
 
         pool_order = sorted(range(len(self._chunks)), key=lambda i: (-fused[i], -bm25_scores[i], i))
         if self._mmr_lambda >= 1.0 or top_k <= 1:
@@ -360,6 +397,8 @@ def build_retriever(chunks: list[Chunk], config: RetrieverConfig) -> Retriever:
         return BM25Retriever(chunks, k1=config.bm25_k1, b=config.bm25_b)
     if config.kind == "tfidf":
         return TfIdfCosineRetriever(chunks)
+    if config.kind == "dense":
+        return DenseCosineRetriever(chunks, build_embedder(config.embedding))
     if config.kind == "hybrid":
         return HybridRRFRetriever(chunks, config)
     raise ValueError(f"Unsupported retriever kind: {config.kind}")

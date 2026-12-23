@@ -1,0 +1,28 @@
+name: hybrid-dense-rerank-devdocs
+description: Heading chunking + 3-way Hybrid RRF (BM25 + TF-IDF + char-ngram dense) + lexical reranker on dev docs.
+dataset_path: datasets/dev_docs
+chunker:
+  kind: heading
+  chunk_size: 120
+  overlap: 20
+retriever:
+  kind: hybrid
+  top_k: 3
+  rrf_k: 60
+  bm25_weight: 0.45
+  tfidf_weight: 0.25
+  dense_weight: 0.30
+  mmr_lambda: 0.85
+  embedding:
+    kind: char_ngram
+    model: hash-ngram-256
+    dimensions: 256
+  reranker: lexical_overlap
+  rerank_candidates: 10
+provider:
+  kind: mock
+  model: mock-grounded-v1
+  mock_mode: grounded
+abstention_threshold: 0.45
+coverage_mode: idf
+seed: 42

@@ -16,6 +16,7 @@ from evalgate.metrics.generation import score_generation
 from evalgate.metrics.retrieval import score_retrieval
 from evalgate.metrics.stats import bootstrap_mean_ci, estimate_cost_usd, percentile
 from evalgate.providers import build_provider
+from evalgate.rerankers import build_reranker
 from evalgate.retrievers import (
     build_retriever,
     compute_evidence_coverage,
@@ -136,12 +137,18 @@ def run_evaluation(
     dataset_name, documents, cases = load_dataset(config.dataset_path)
     chunks = chunk_documents(documents, config.chunker)
     retriever = build_retriever(chunks, config.retriever)
+    reranker = build_reranker(config.retriever.reranker)
     provider = build_provider(config.provider, config.abstention_threshold)
 
     results: list[CaseResult] = []
     for case in cases:
         t0 = time.perf_counter()
-        retrieved = retriever.retrieve(case.question, config.retriever.top_k)
+        if reranker is not None:
+            pool_k = max(config.retriever.top_k, config.retriever.rerank_candidates)
+            candidates = retriever.retrieve(case.question, pool_k)
+            retrieved = reranker.rerank(case.question, candidates, config.retriever.top_k)
+        else:
+            retrieved = retriever.retrieve(case.question, config.retriever.top_k)
         if config.coverage_mode == "idf":
             evidence_cov = compute_idf_evidence_coverage(case.question, retrieved, chunks)
         else:
