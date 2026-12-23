@@ -19,8 +19,9 @@ Everyone builds a demo RAG chatbot. **EvalGate** solves the harder engineering p
 ```mermaid
 flowchart LR
     D["Golden Dataset (corpus/ + cases.jsonl)"] --> C["Chunkers (fixed / recursive / heading)"]
-    C --> R["Retrievers (BM25 / TF-IDF / Hybrid RRF)"]
-    R --> P["LLM Provider (Mock / Ollama / OpenAI-compat)"]
+    C --> R["3-Way Hybrid Retrieval (BM25 + TF-IDF + Dense Embeddings, RRF + MMR)"]
+    R --> RR["Optional Reranker (lexical_overlap / custom hook)"]
+    RR --> P["LLM Provider (Mock / Ollama / OpenAI-compat)"]
     P --> M["Metrics (Recall@k, MRR, NDCG, Groundedness, Citations, Assertions)"]
     M --> S["Run Store (history/*.json + index.json)"]
     S --> G["CI Regression Gate (floors + max deltas + latency/cost)"]
@@ -42,6 +43,7 @@ flowchart LR
   - `datasets/acme_support/` — Enterprise SaaS policy/support RAG (16 cases including security, SLA, billing, SCIM, retention, and unanswerable abstention checks)
   - `datasets/dev_docs/` — Developer API & SDK docs RAG (14 cases including OAuth, `HTTP 429` / `ERR_RATE_LIMIT`, HMAC webhook verification, pagination, and abstention checks)
 - **CI Regression Gate:** Enforces absolute metric floors, maximum allowed drop vs. a baseline run, `p95` latency budget, and average per-case cost budget — exits non-zero to fail PRs automatically.
+- **Pluggable Dense Embeddings & Reranker Hook:** Supports deterministic `$0` signed feature-hash word+char n-gram embeddings (`char_ngram`) for CI, plus stdlib HTTP clients for **Ollama** (`/api/embed`) and **OpenAI-compatible** (`/embeddings`) models — fused via **3-way RRF** (`BM25 + TF-IDF + Dense`) and an optional second-stage **reranker** (`lexical_overlap` or custom `Reranker` protocol).
 - **LLM-as-a-Judge Calibration:** Built-in `evalgate calibrate` evaluates rule-based or live LLM judges (`ollama` / `openai_compat`) against human-labeled JSONL fixtures, reporting **Cohen's kappa ($\kappa$)**, confusion matrix, precision/recall/F1, and disagreement traces.
 - **FastAPI Service & Docker Stack:** Optional `.[api]` extra exposes `/health`, `/api/runs`, `/api/runs/{run_id}`, `/api/compare`, `/api/gate`, `/api/configs`, and `/` live leaderboard with path-traversal guards and a multi-stage non-root `Dockerfile` + `docker-compose.yml`.
 - **Standalone Interactive Leaderboard:** Generates a single offline/GitHub-Pages-ready HTML report (`docs/index.html`) with metric trend charts, clickable run leaderboard, and a searchable/filterable failure trace explorer.
@@ -97,6 +99,15 @@ Switching extractive generation from naive overlap ranking (which allowed headin
 
 Remaining failures in `dev_docs` (`dev-06` paraphrase gap, `dev-12` low lexical overlap) reflect genuine lexical-baseline limits and motivate graduating to dense embeddings + live LLM generation.
 
+Adding **3-way Hybrid RRF** (`BM25 + TF-IDF + char_ngram dense`), `mmr_lambda=0.85`, `coverage_mode: idf`, and the `lexical_overlap` second-stage reranker ([configs/hybrid_dense_rerank.yaml](configs/hybrid_dense_rerank.yaml), [configs/dev_docs_dense_rerank.yaml](configs/dev_docs_dense_rerank.yaml)):
+
+| Dataset | 2-Way Hybrid `precision@k` | 3-Way Dense + Reranker `precision@k` | Pass Rate | p95 Latency |
+| --- | :---: | :---: | :---: | :---: |
+| `dev_docs` | `0.8333` | **`0.9048` (+0.0715)** | 12/14 (85.7%) | `2.50 ms` |
+| `acme_support` | `0.7083` | `0.6875` (-0.0208, MMR diversity trade-off) | **16/16 (100.0%)** | `2.55 ms` |
+
+To plug in neural embeddings (OpenAI, Gemini, Voyage, or vLLM), see [configs/openai_embeddings_example.yaml](configs/openai_embeddings_example.yaml).
+
 ---
 
 ## Configuration Schema
@@ -146,8 +157,9 @@ To run against a live API (OpenAI, Gemini, Groq, or vLLM), copy [`configs/openai
 - [x] GitHub Actions CI gate + scheduled nightly benchmark workflow + GitHub Pages live leaderboard
 - [x] LLM-as-a-Judge evaluator with human-label calibration (Cohen's kappa)
 - [x] FastAPI REST service & multi-stage Docker Compose stack
-- [ ] Dense embedding retriever adapter + cross-encoder reranker hook
-- [ ] Interactive prompt A/B diff view & OpenTelemetry trace export
+- [x] Dense embedding adapters (`char_ngram`, `ollama`, `openai_compat`), 3-way Hybrid RRF, and second-stage reranker hook
+- [ ] Real neural LLM/embedding runs (Ollama / Gemini / Groq) + interactive prompt A/B diff view
+- [ ] `evalgate init` client-scaffolding CLI & OpenTelemetry trace export
 
 ## License
 
