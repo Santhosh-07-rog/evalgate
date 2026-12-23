@@ -1,0 +1,1300 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261223T103908Z_hybrid-heading-acme_0e36a9",
+  "timestamp_utc": "2026-12-23T10:39:08.580927+00:00",
+  "git_sha": "f6f1e16",
+  "config": {
+    "name": "hybrid-heading-acme",
+    "description": "Heading-aware chunking + Hybrid RRF (BM25 + TF-IDF cosine) on Acme support docs.",
+    "dataset_path": "/home/runner/work/evalgate/evalgate/datasets/acme_support",
+    "chunker": {
+      "kind": "heading",
+      "chunk_size": 120,
+      "overlap": 20
+    },
+    "retriever": {
+      "kind": "hybrid",
+      "top_k": 3,
+      "rrf_k": 60,
+      "bm25_k1": 1.5,
+      "bm25_b": 0.75,
+      "bm25_weight": 0.55,
+      "tfidf_weight": 0.45,
+      "mmr_lambda": 1.0
+    },
+    "provider": {
+      "kind": "mock",
+      "model": "mock-grounded-v1",
+      "mock_mode": "grounded",
+      "base_url": null,
+      "api_key_env": "OPENAI_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 320,
+      "timeout_seconds": 30.0,
+      "max_retries": 2,
+      "prompt_cost_per_1k": 0.0,
+      "completion_cost_per_1k": 0.0,
+      "system_prompt": "You are a precise assistant. Answer strictly using the provided context chunks. Cite supporting doc IDs in square brackets like [doc_id]. If the context does not contain enough information, state clearly that you cannot find the answer in the provided documentation."
+    },
+    "abstention_threshold": 0.45,
+    "coverage_mode": "uniform",
+    "seed": 42
+  },
+  "dataset_name": "acme_support",
+  "corpus_doc_count": 6,
+  "chunk_count": 18,
+  "summary": {
+    "total_cases": 16,
+    "passed_cases": 16,
+    "pass_rate": 1.0,
+    "mean_metrics": {
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.7083,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "groundedness": 1.0,
+      "citation_accuracy": 1.0,
+      "answer_relevance": 0.6773,
+      "abstention_accuracy": 1.0,
+      "assertion_pass": 1.0
+    },
+    "confidence_intervals": {
+      "recall_at_k": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_k": {
+        "mean": 0.7083,
+        "ci_low": 0.6245,
+        "ci_high": 0.8125
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "ndcg_at_k": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "groundedness": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "citation_accuracy": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "answer_relevance": {
+        "mean": 0.6773,
+        "ci_low": 0.5859,
+        "ci_high": 0.7852
+      },
+      "abstention_accuracy": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "assertion_pass": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      }
+    },
+    "by_category": {
+      "abstention": {
+        "count": 2.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "billing": {
+        "count": 2.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "compliance": {
+        "count": 2.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "factual": {
+        "count": 6.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "identity": {
+        "count": 2.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "security": {
+        "count": 2.0,
+        "pass_rate": 1.0,
+        "recall_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "assertion_pass": 1.0
+      }
+    },
+    "latency_p50_ms": 0.3,
+    "latency_p95_ms": 0.3615,
+    "latency_mean_ms": 0.2875,
+    "total_prompt_tokens": 3552,
+    "total_completion_tokens": 679,
+    "total_cost_usd": 0.0,
+    "avg_cost_usd": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "acme-01",
+      "category": "factual",
+      "question": "How many calendar days do self-serve customers have for a full refund?",
+      "expected_doc_ids": [
+        "refund_policy"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "refund_policy::hdr::000",
+            "doc_id": "refund_policy",
+            "heading": "Refund Policy > Standard Subscriptions",
+            "text": "Refund Policy > Standard Subscriptions\nMonthly and annual self-serve subscriptions are eligible for a full refund within 14 calendar days of the initial purchase date. After 14 days, cancellations stop future renewals but do not generate prorated refunds for the remaining billing cycle.",
+            "start_char": 17,
+            "end_char": 293,
+            "token_estimate": 43
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "billing_invoices::hdr::000",
+            "doc_id": "billing_invoices",
+            "heading": "Billing and Invoices > Payment Methods",
+            "text": "Billing and Invoices > Payment Methods\nSelf-serve workspaces accept major credit cards and ACH direct debit in the United States. Annual invoices exceeding $10,000 USD may be settled via wire transfer on Net 30 payment terms after credit approval.",
+            "start_char": 24,
+            "end_char": 253,
+            "token_estimate": 39
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "refund_policy::hdr::002",
+            "doc_id": "refund_policy",
+            "heading": "Refund Policy > Refund Processing Timeline",
+            "text": "Refund Policy > Refund Processing Timeline\nApproved refunds are issued back to the original payment method within 5 to 10 business days. Wire transfer refunds require a verified bank remittance form submitted to billing@acme.example before finance can release funds.",
+            "start_char": 584,
+            "end_char": 838,
+            "token_estimate": 39
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Monthly and annual self-serve subscriptions are eligible for a full refund within 14 calendar days of the initial purchase date. [refund_policy]",
+      "cited_doc_ids": [
+        "refund_policy"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.9333,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.381,
+      "prompt_tokens": 224,
+      "completion_tokens": 27,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-02",
+      "category": "factual",
+      "question": "How long does it take to process approved refunds back to the original payment method?",
+      "expected_doc_ids": [
+        "refund_policy"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "refund_policy::hdr::002",
+            "doc_id": "refund_policy",
+            "heading": "Refund Policy > Refund Processing Timeline",
+            "text": "Refund Policy > Refund Processing Timeline\nApproved refunds are issued back to the original payment method within 5 to 10 business days. Wire transfer refunds require a verified bank remittance form submitted to billing@acme.example before finance can release funds.",
+            "start_char": 584,
+            "end_char": 838,
+            "token_estimate": 39
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "billing_invoices::hdr::000",
+            "doc_id": "billing_invoices",
+            "heading": "Billing and Invoices > Payment Methods",
+            "text": "Billing and Invoices > Payment Methods\nSelf-serve workspaces accept major credit cards and ACH direct debit in the United States. Annual invoices exceeding $10,000 USD may be settled via wire transfer on Net 30 payment terms after credit approval.",
+            "start_char": 24,
+            "end_char": 253,
+            "token_estimate": 39
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "refund_policy::hdr::000",
+            "doc_id": "refund_policy",
+            "heading": "Refund Policy > Standard Subscriptions",
+            "text": "Refund Policy > Standard Subscriptions\nMonthly and annual self-serve subscriptions are eligible for a full refund within 14 calendar days of the initial purchase date. After 14 days, cancellations stop future renewals but do not generate prorated refunds for the remaining billing cycle.",
+            "start_char": 17,
+            "end_char": 293,
+            "token_estimate": 43
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Approved refunds are issued back to the original payment method within 5 to 10 business days. [refund_policy]",
+      "cited_doc_ids": [
+        "refund_policy"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.8,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.319,
+      "prompt_tokens": 228,
+      "completion_tokens": 22,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-03",
+      "category": "factual",
+      "question": "Are enterprise onboarding packages refundable after kickoff?",
+      "expected_doc_ids": [
+        "refund_policy"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "refund_policy::hdr::001",
+            "doc_id": "refund_policy",
+            "heading": "Refund Policy > Annual Enterprise Contracts",
+            "text": "Refund Policy > Annual Enterprise Contracts\nEnterprise customers on custom annual order forms may request termination credits only if written notice is delivered at least 30 days prior to the renewal date. Implementation fees and custom onboarding packages are non-refundable once kickoff is completed.",
+            "start_char": 293,
+            "end_char": 584,
+            "token_estimate": 44
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "billing_invoices::hdr::000",
+            "doc_id": "billing_invoices",
+            "heading": "Billing and Invoices > Payment Methods",
+            "text": "Billing and Invoices > Payment Methods\nSelf-serve workspaces accept major credit cards and ACH direct debit in the United States. Annual invoices exceeding $10,000 USD may be settled via wire transfer on Net 30 payment terms after credit approval.",
+            "start_char": 24,
+            "end_char": 253,
+            "token_estimate": 39
+          },
+          "score": 0.016014,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "refund_policy::hdr::000",
+            "doc_id": "refund_policy",
+            "heading": "Refund Policy > Standard Subscriptions",
+            "text": "Refund Policy > Standard Subscriptions\nMonthly and annual self-serve subscriptions are eligible for a full refund within 14 calendar days of the initial purchase date. After 14 days, cancellations stop future renewals but do not generate prorated refunds for the remaining billing cycle.",
+            "start_char": 17,
+            "end_char": 293,
+            "token_estimate": 43
+          },
+          "score": 0.015988,
+          "rank": 3
+        }
+      ],
+      "answer": "Implementation fees and custom onboarding packages are non-refundable once kickoff is completed. [refund_policy] Enterprise customers on custom annual order forms may request termination credits only if written notice is delivered at least 30 days prior to the renewal date. [refund_policy] Annual invoices exceeding $10,000 USD may be settled via wire transfer on Net 30 payment terms after credit approval. [billing_invoices]",
+      "cited_doc_ids": [
+        "refund_policy",
+        "billing_invoices"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.4,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.329,
+      "prompt_tokens": 224,
+      "completion_tokens": 78,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-04",
+      "category": "factual",
+      "question": "What is the monthly uptime SLA commitment for Enterprise plans?",
+      "expected_doc_ids": [
+        "sla_uptime"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::000",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Uptime Commitments",
+            "text": "Service Level Agreement (SLA) > Uptime Commitments\nAcme commits to 99.9% monthly uptime for Standard and Pro plans. Enterprise plans include a 99.95% monthly uptime commitment with dedicated multi-region failover. Scheduled maintenance windows announced 72 hours in advance are excluded from downtime calculations.",
+            "start_char": 33,
+            "end_char": 320,
+            "token_estimate": 43
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::001",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Service Credits",
+            "text": "Service Level Agreement (SLA) > Service Credits\nIf monthly uptime drops below the plan commitment, eligible customers receive a 10% service credit for availability between 99.0% and 99.9%, and a 25% service credit if uptime falls below 99.0%. Credit claims must be filed within 15 business days of the incident.",
+            "start_char": 320,
+            "end_char": 604,
+            "token_estimate": 50
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "data_retention::hdr::000",
+            "doc_id": "data_retention",
+            "heading": "Data Retention and Deletion > Active Account Retention",
+            "text": "Data Retention and Deletion > Active Account Retention\nWorkspace logs and evaluation run histories are retained for 90 days on Standard plans, 365 days on Pro plans, and 7 years on Enterprise compliance archives.",
+            "start_char": 31,
+            "end_char": 218,
+            "token_estimate": 34
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Enterprise plans include a 99.95% monthly uptime commitment with dedicated multi-region failover. [sla_uptime]",
+      "cited_doc_ids": [
+        "sla_uptime"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.8182,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.306,
+      "prompt_tokens": 235,
+      "completion_tokens": 17,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-05",
+      "category": "factual",
+      "question": "What service credit applies if monthly uptime falls below 99.0% and when must claims be filed?",
+      "expected_doc_ids": [
+        "sla_uptime"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::001",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Service Credits",
+            "text": "Service Level Agreement (SLA) > Service Credits\nIf monthly uptime drops below the plan commitment, eligible customers receive a 10% service credit for availability between 99.0% and 99.9%, and a 25% service credit if uptime falls below 99.0%. Credit claims must be filed within 15 business days of the incident.",
+            "start_char": 320,
+            "end_char": 604,
+            "token_estimate": 50
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::000",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Uptime Commitments",
+            "text": "Service Level Agreement (SLA) > Uptime Commitments\nAcme commits to 99.9% monthly uptime for Standard and Pro plans. Enterprise plans include a 99.95% monthly uptime commitment with dedicated multi-region failover. Scheduled maintenance windows announced 72 hours in advance are excluded from downtime calculations.",
+            "start_char": 33,
+            "end_char": 320,
+            "token_estimate": 43
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "billing_invoices::hdr::002",
+            "doc_id": "billing_invoices",
+            "heading": "Billing and Invoices > Tax Exemptions",
+            "text": "Billing and Invoices > Tax Exemptions\nNonprofit and government organizations can upload a valid tax-exemption certificate inside Billing Settings. Approved certificates apply prospectively to future invoices and do not automatically retroactively adjust prior paid statements.",
+            "start_char": 533,
+            "end_char": 790,
+            "token_estimate": 35
+          },
+          "score": 0.015761,
+          "rank": 3
+        }
+      ],
+      "answer": "If monthly uptime drops below the plan commitment, eligible customers receive a 10% service credit for availability between 99.0% and 99.9%, and a 25% service credit if uptime falls below 99.0%. [sla_uptime] Credit claims must be filed within 15 business days of the incident. [sla_uptime] Approved certificates apply prospectively to future invoices and do not automatically retroactively adjust prior paid statements. [billing_invoices]",
+      "cited_doc_ids": [
+        "sla_uptime",
+        "billing_invoices"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.5098,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.355,
+      "prompt_tokens": 242,
+      "completion_tokens": 81,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-06",
+      "category": "factual",
+      "question": "What is the Severity 1 incident response target for Enterprise accounts?",
+      "expected_doc_ids": [
+        "sla_uptime"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::002",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Incident Response Targets",
+            "text": "Service Level Agreement (SLA) > Incident Response Targets\nSeverity 1 (complete production outage) receives a 15-minute initial response target 24/7 for Enterprise accounts. Severity 2 (major degraded functionality) receives a 2-hour response target during business hours.",
+            "start_char": 604,
+            "end_char": 847,
+            "token_estimate": 36
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "data_retention::hdr::000",
+            "doc_id": "data_retention",
+            "heading": "Data Retention and Deletion > Active Account Retention",
+            "text": "Data Retention and Deletion > Active Account Retention\nWorkspace logs and evaluation run histories are retained for 90 days on Standard plans, 365 days on Pro plans, and 7 years on Enterprise compliance archives.",
+            "start_char": 31,
+            "end_char": 218,
+            "token_estimate": 34
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::001",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Service Credits",
+            "text": "Service Level Agreement (SLA) > Service Credits\nIf monthly uptime drops below the plan commitment, eligible customers receive a 10% service credit for availability between 99.0% and 99.9%, and a 25% service credit if uptime falls below 99.0%. Credit claims must be filed within 15 business days of the incident.",
+            "start_char": 320,
+            "end_char": 604,
+            "token_estimate": 50
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Severity 1 (complete production outage) receives a 15-minute initial response target 24/7 for Enterprise accounts. [sla_uptime] Credit claims must be filed within 15 business days of the incident. [sla_uptime]",
+      "cited_doc_ids": [
+        "sla_uptime"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.7222,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.308,
+      "prompt_tokens": 229,
+      "completion_tokens": 38,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-07",
+      "category": "security",
+      "question": "What encryption standards protect customer data at rest and in transit?",
+      "expected_doc_ids": [
+        "security_soc2"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "security_soc2::hdr::001",
+            "doc_id": "security_soc2",
+            "heading": "Security and Compliance > Encryption Standards",
+            "text": "Security and Compliance > Encryption Standards\nAll customer data is encrypted at rest using AES-256 and encrypted in transit over TLS 1.3. Customer-managed encryption keys (CMEK) are available exclusively on the Enterprise add-on tier.",
+            "start_char": 309,
+            "end_char": 523,
+            "token_estimate": 34
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "data_retention::hdr::000",
+            "doc_id": "data_retention",
+            "heading": "Data Retention and Deletion > Active Account Retention",
+            "text": "Data Retention and Deletion > Active Account Retention\nWorkspace logs and evaluation run histories are retained for 90 days on Standard plans, 365 days on Pro plans, and 7 years on Enterprise compliance archives.",
+            "start_char": 31,
+            "end_char": 218,
+            "token_estimate": 34
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "data_retention::hdr::002",
+            "doc_id": "data_retention",
+            "heading": "Data Retention and Deletion > GDPR and Data Subject Requests",
+            "text": "Data Retention and Deletion > GDPR and Data Subject Requests\nVerified GDPR erasure or portability requests are fulfilled within 30 days via privacy@acme.example. Audit logs required for legal compliance may remain pseudonymized where permitted by regulation.",
+            "start_char": 452,
+            "end_char": 684,
+            "token_estimate": 36
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "All customer data is encrypted at rest using AES-256 and encrypted in transit over TLS 1.3. [security_soc2] Customer-managed encryption keys (CMEK) are available exclusively on the Enterprise add-on tier. [security_soc2] Workspace logs and evaluation run histories are retained for 90 days on Standard plans, 365 days on Pro plans, and 7 years on Enterprise compliance archives. [data_retention]",
+      "cited_doc_ids": [
+        "security_soc2",
+        "data_retention"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.4,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.263,
+      "prompt_tokens": 209,
+      "completion_tokens": 74,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-08",
+      "category": "security",
+      "question": "How quickly are critical security vulnerabilities patched after disclosure?",
+      "expected_doc_ids": [
+        "security_soc2"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "security_soc2::hdr::002",
+            "doc_id": "security_soc2",
+            "heading": "Security and Compliance > Vulnerability Disclosure",
+            "text": "Security and Compliance > Vulnerability Disclosure\nSecurity researchers should email security@acme.example with reproducible proof-of-concept steps. Critical vulnerabilities are triaged within 24 hours and patched within 7 calendar days.",
+            "start_char": 523,
+            "end_char": 738,
+            "token_estimate": 28
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "security_soc2::hdr::000",
+            "doc_id": "security_soc2",
+            "heading": "Security and Compliance > Certifications and Audits",
+            "text": "Security and Compliance > Certifications and Audits\nAcme maintains SOC 2 Type II and ISO 27001 certifications audited annually by an independent third-party firm. Customers can download the latest SOC 2 Type II report and penetration test executive summary through the Trust Portal after signing an NDA.",
+            "start_char": 27,
+            "end_char": 309,
+            "token_estimate": 47
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "security_soc2::hdr::001",
+            "doc_id": "security_soc2",
+            "heading": "Security and Compliance > Encryption Standards",
+            "text": "Security and Compliance > Encryption Standards\nAll customer data is encrypted at rest using AES-256 and encrypted in transit over TLS 1.3. Customer-managed encryption keys (CMEK) are available exclusively on the Enterprise add-on tier.",
+            "start_char": 309,
+            "end_char": 523,
+            "token_estimate": 34
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Critical vulnerabilities are triaged within 24 hours and patched within 7 calendar days. [security_soc2] Security researchers should email security@acme.example with reproducible proof-of-concept steps. [security_soc2] Customers can download the latest SOC 2 Type II report and penetration test executive summary through the Trust Portal after signing an NDA. [security_soc2]",
+      "cited_doc_ids": [
+        "security_soc2"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.4255,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.287,
+      "prompt_tokens": 207,
+      "completion_tokens": 62,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-09",
+      "category": "billing",
+      "question": "What happens if an invoice stays unpaid past 14 days?",
+      "expected_doc_ids": [
+        "billing_invoices"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "billing_invoices::hdr::001",
+            "doc_id": "billing_invoices",
+            "heading": "Billing and Invoices > Late Payments and Grace Period",
+            "text": "Billing and Invoices > Late Payments and Grace Period\nUnpaid invoices enter a 7-day grace period with automated email reminders. Accounts remaining past due after 14 days are temporarily downgraded to read-only access until the balance is cleared. Data is never deleted during read-only suspension.",
+            "start_char": 253,
+            "end_char": 533,
+            "token_estimate": 45
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "refund_policy::hdr::000",
+            "doc_id": "refund_policy",
+            "heading": "Refund Policy > Standard Subscriptions",
+            "text": "Refund Policy > Standard Subscriptions\nMonthly and annual self-serve subscriptions are eligible for a full refund within 14 calendar days of the initial purchase date. After 14 days, cancellations stop future renewals but do not generate prorated refunds for the remaining billing cycle.",
+            "start_char": 17,
+            "end_char": 293,
+            "token_estimate": 43
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "billing_invoices::hdr::002",
+            "doc_id": "billing_invoices",
+            "heading": "Billing and Invoices > Tax Exemptions",
+            "text": "Billing and Invoices > Tax Exemptions\nNonprofit and government organizations can upload a valid tax-exemption certificate inside Billing Settings. Approved certificates apply prospectively to future invoices and do not automatically retroactively adjust prior paid statements.",
+            "start_char": 533,
+            "end_char": 790,
+            "token_estimate": 35
+          },
+          "score": 0.015761,
+          "rank": 3
+        }
+      ],
+      "answer": "Accounts remaining past due after 14 days are temporarily downgraded to read-only access until the balance is cleared. [billing_invoices] Unpaid invoices enter a 7-day grace period with automated email reminders. [billing_invoices]",
+      "cited_doc_ids": [
+        "billing_invoices"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.5714,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.318,
+      "prompt_tokens": 228,
+      "completion_tokens": 40,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-10",
+      "category": "billing",
+      "question": "When do annual invoices qualify for Net 30 wire transfer payment terms?",
+      "expected_doc_ids": [
+        "billing_invoices"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "billing_invoices::hdr::000",
+            "doc_id": "billing_invoices",
+            "heading": "Billing and Invoices > Payment Methods",
+            "text": "Billing and Invoices > Payment Methods\nSelf-serve workspaces accept major credit cards and ACH direct debit in the United States. Annual invoices exceeding $10,000 USD may be settled via wire transfer on Net 30 payment terms after credit approval.",
+            "start_char": 24,
+            "end_char": 253,
+            "token_estimate": 39
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "refund_policy::hdr::002",
+            "doc_id": "refund_policy",
+            "heading": "Refund Policy > Refund Processing Timeline",
+            "text": "Refund Policy > Refund Processing Timeline\nApproved refunds are issued back to the original payment method within 5 to 10 business days. Wire transfer refunds require a verified bank remittance form submitted to billing@acme.example before finance can release funds.",
+            "start_char": 584,
+            "end_char": 838,
+            "token_estimate": 39
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "billing_invoices::hdr::001",
+            "doc_id": "billing_invoices",
+            "heading": "Billing and Invoices > Late Payments and Grace Period",
+            "text": "Billing and Invoices > Late Payments and Grace Period\nUnpaid invoices enter a 7-day grace period with automated email reminders. Accounts remaining past due after 14 days are temporarily downgraded to read-only access until the balance is cleared. Data is never deleted during read-only suspension.",
+            "start_char": 253,
+            "end_char": 533,
+            "token_estimate": 45
+          },
+          "score": 0.015761,
+          "rank": 3
+        }
+      ],
+      "answer": "Annual invoices exceeding $10,000 USD may be settled via wire transfer on Net 30 payment terms after credit approval. [billing_invoices]",
+      "cited_doc_ids": [
+        "billing_invoices"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.8824,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.313,
+      "prompt_tokens": 231,
+      "completion_tokens": 26,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-11",
+      "category": "identity",
+      "question": "Which identity providers are supported for SAML 2.0 SSO?",
+      "expected_doc_ids": [
+        "sso_scim"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "sso_scim::hdr::000",
+            "doc_id": "sso_scim",
+            "heading": "SSO and SCIM Provisioning > Supported Identity Providers",
+            "text": "SSO and SCIM Provisioning > Supported Identity Providers\nAcme supports SAML 2.0 single sign-on (SSO) with Okta, Microsoft Entra ID, Google Workspace, and Ping Identity. SAML SSO is included in Pro and Enterprise plans.",
+            "start_char": 29,
+            "end_char": 224,
+            "token_estimate": 34
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "sso_scim::hdr::001",
+            "doc_id": "sso_scim",
+            "heading": "SSO and SCIM Provisioning > SCIM Automated Provisioning",
+            "text": "SSO and SCIM Provisioning > SCIM Automated Provisioning\nSCIM 2.0 directory sync automatically creates, updates, and deprovisions workspace seats when group memberships change in your identity provider. Deprovisioned users lose active session tokens within 5 minutes.",
+            "start_char": 224,
+            "end_char": 467,
+            "token_estimate": 36
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "sso_scim::hdr::002",
+            "doc_id": "sso_scim",
+            "heading": "SSO and SCIM Provisioning > Break-Glass Admin Access",
+            "text": "SSO and SCIM Provisioning > Break-Glass Admin Access\nWorkspace owners retain a single break-glass recovery credential guarded by hardware MFA (WebAuthn or TOTP) so administrators are never locked out during an identity provider outage.",
+            "start_char": 467,
+            "end_char": 678,
+            "token_estimate": 34
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Acme supports SAML 2.0 single sign-on (SSO) with Okta, Microsoft Entra ID, Google Workspace, and Ping Identity. [sso_scim] SCIM 2.0 directory sync automatically creates, updates, and deprovisions workspace seats when group memberships change in your identity provider. [sso_scim]",
+      "cited_doc_ids": [
+        "sso_scim"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.6,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.256,
+      "prompt_tokens": 207,
+      "completion_tokens": 49,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-12",
+      "category": "identity",
+      "question": "How fast do SCIM deprovisioned users lose active session tokens?",
+      "expected_doc_ids": [
+        "sso_scim"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "sso_scim::hdr::001",
+            "doc_id": "sso_scim",
+            "heading": "SSO and SCIM Provisioning > SCIM Automated Provisioning",
+            "text": "SSO and SCIM Provisioning > SCIM Automated Provisioning\nSCIM 2.0 directory sync automatically creates, updates, and deprovisions workspace seats when group memberships change in your identity provider. Deprovisioned users lose active session tokens within 5 minutes.",
+            "start_char": 224,
+            "end_char": 467,
+            "token_estimate": 36
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "data_retention::hdr::000",
+            "doc_id": "data_retention",
+            "heading": "Data Retention and Deletion > Active Account Retention",
+            "text": "Data Retention and Deletion > Active Account Retention\nWorkspace logs and evaluation run histories are retained for 90 days on Standard plans, 365 days on Pro plans, and 7 years on Enterprise compliance archives.",
+            "start_char": 31,
+            "end_char": 218,
+            "token_estimate": 34
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "sso_scim::hdr::000",
+            "doc_id": "sso_scim",
+            "heading": "SSO and SCIM Provisioning > Supported Identity Providers",
+            "text": "SSO and SCIM Provisioning > Supported Identity Providers\nAcme supports SAML 2.0 single sign-on (SSO) with Okta, Microsoft Entra ID, Google Workspace, and Ping Identity. SAML SSO is included in Pro and Enterprise plans.",
+            "start_char": 29,
+            "end_char": 224,
+            "token_estimate": 34
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Deprovisioned users lose active session tokens within 5 minutes. [sso_scim] SCIM 2.0 directory sync automatically creates, updates, and deprovisions workspace seats when group memberships change in your identity provider. [sso_scim]",
+      "cited_doc_ids": [
+        "sso_scim"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.5625,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.246,
+      "prompt_tokens": 208,
+      "completion_tokens": 39,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-13",
+      "category": "compliance",
+      "question": "How long are workspace logs retained on Standard, Pro, and Enterprise plans?",
+      "expected_doc_ids": [
+        "data_retention"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "data_retention::hdr::000",
+            "doc_id": "data_retention",
+            "heading": "Data Retention and Deletion > Active Account Retention",
+            "text": "Data Retention and Deletion > Active Account Retention\nWorkspace logs and evaluation run histories are retained for 90 days on Standard plans, 365 days on Pro plans, and 7 years on Enterprise compliance archives.",
+            "start_char": 31,
+            "end_char": 218,
+            "token_estimate": 34
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::000",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Uptime Commitments",
+            "text": "Service Level Agreement (SLA) > Uptime Commitments\nAcme commits to 99.9% monthly uptime for Standard and Pro plans. Enterprise plans include a 99.95% monthly uptime commitment with dedicated multi-region failover. Scheduled maintenance windows announced 72 hours in advance are excluded from downtime calculations.",
+            "start_char": 33,
+            "end_char": 320,
+            "token_estimate": 43
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "sso_scim::hdr::000",
+            "doc_id": "sso_scim",
+            "heading": "SSO and SCIM Provisioning > Supported Identity Providers",
+            "text": "SSO and SCIM Provisioning > Supported Identity Providers\nAcme supports SAML 2.0 single sign-on (SSO) with Okta, Microsoft Entra ID, Google Workspace, and Ping Identity. SAML SSO is included in Pro and Enterprise plans.",
+            "start_char": 29,
+            "end_char": 224,
+            "token_estimate": 34
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "Workspace logs and evaluation run histories are retained for 90 days on Standard plans, 365 days on Pro plans, and 7 years on Enterprise compliance archives. [data_retention]",
+      "cited_doc_ids": [
+        "data_retention"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.6923,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.275,
+      "prompt_tokens": 218,
+      "completion_tokens": 35,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-14",
+      "category": "compliance",
+      "question": "When are production records purged and backups expired after permanent account deletion?",
+      "expected_doc_ids": [
+        "data_retention"
+      ],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "data_retention::hdr::001",
+            "doc_id": "data_retention",
+            "heading": "Data Retention and Deletion > Account Deletion and Backups",
+            "text": "Data Retention and Deletion > Account Deletion and Backups\nWhen a workspace owner confirms permanent deletion, production records are purged within 30 calendar days. Encrypted immutable disaster-recovery backups expire automatically on a rolling 90-day cycle.",
+            "start_char": 218,
+            "end_char": 452,
+            "token_estimate": 35
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "data_retention::hdr::000",
+            "doc_id": "data_retention",
+            "heading": "Data Retention and Deletion > Active Account Retention",
+            "text": "Data Retention and Deletion > Active Account Retention\nWorkspace logs and evaluation run histories are retained for 90 days on Standard plans, 365 days on Pro plans, and 7 years on Enterprise compliance archives.",
+            "start_char": 31,
+            "end_char": 218,
+            "token_estimate": 34
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::002",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Incident Response Targets",
+            "text": "Service Level Agreement (SLA) > Incident Response Targets\nSeverity 1 (complete production outage) receives a 15-minute initial response target 24/7 for Enterprise accounts. Severity 2 (major degraded functionality) receives a 2-hour response target during business hours.",
+            "start_char": 604,
+            "end_char": 847,
+            "token_estimate": 36
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "When a workspace owner confirms permanent deletion, production records are purged within 30 calendar days. [data_retention] Encrypted immutable disaster-recovery backups expire automatically on a rolling 90-day cycle. [data_retention] Severity 1 (complete production outage) receives a 15-minute initial response target 24/7 for Enterprise accounts. [sla_uptime]",
+      "cited_doc_ids": [
+        "data_retention",
+        "sla_uptime"
+      ],
+      "abstained": false,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6667,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 0.5185,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.294,
+      "prompt_tokens": 213,
+      "completion_tokens": 57,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-15",
+      "category": "abstention",
+      "question": "Does Acme offer a HIPAA Business Associate Agreement for hospitals?",
+      "expected_doc_ids": [],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::000",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Uptime Commitments",
+            "text": "Service Level Agreement (SLA) > Uptime Commitments\nAcme commits to 99.9% monthly uptime for Standard and Pro plans. Enterprise plans include a 99.95% monthly uptime commitment with dedicated multi-region failover. Scheduled maintenance windows announced 72 hours in advance are excluded from downtime calculations.",
+            "start_char": 33,
+            "end_char": 320,
+            "token_estimate": 43
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::001",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Service Credits",
+            "text": "Service Level Agreement (SLA) > Service Credits\nIf monthly uptime drops below the plan commitment, eligible customers receive a 10% service credit for availability between 99.0% and 99.9%, and a 25% service credit if uptime falls below 99.0%. Credit claims must be filed within 15 business days of the incident.",
+            "start_char": 320,
+            "end_char": 604,
+            "token_estimate": 50
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "sla_uptime::hdr::002",
+            "doc_id": "sla_uptime",
+            "heading": "Service Level Agreement (SLA) > Incident Response Targets",
+            "text": "Service Level Agreement (SLA) > Incident Response Targets\nSeverity 1 (complete production outage) receives a 15-minute initial response target 24/7 for Enterprise accounts. Severity 2 (major degraded functionality) receives a 2-hour response target during business hours.",
+            "start_char": 604,
+            "end_char": 847,
+            "token_estimate": 36
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "I cannot find enough information in the provided documentation to answer this question.",
+      "cited_doc_ids": [],
+      "abstained": true,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 1.0,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.195,
+      "prompt_tokens": 238,
+      "completion_tokens": 17,
+      "cost_usd": 0.0
+    },
+    {
+      "case_id": "acme-16",
+      "category": "abstention",
+      "question": "What is Acme's cryptocurrency Bitcoin payment discount rate?",
+      "expected_doc_ids": [],
+      "retrieved": [
+        {
+          "chunk": {
+            "chunk_id": "billing_invoices::hdr::000",
+            "doc_id": "billing_invoices",
+            "heading": "Billing and Invoices > Payment Methods",
+            "text": "Billing and Invoices > Payment Methods\nSelf-serve workspaces accept major credit cards and ACH direct debit in the United States. Annual invoices exceeding $10,000 USD may be settled via wire transfer on Net 30 payment terms after credit approval.",
+            "start_char": 24,
+            "end_char": 253,
+            "token_estimate": 39
+          },
+          "score": 0.016393,
+          "rank": 1
+        },
+        {
+          "chunk": {
+            "chunk_id": "sso_scim::hdr::000",
+            "doc_id": "sso_scim",
+            "heading": "SSO and SCIM Provisioning > Supported Identity Providers",
+            "text": "SSO and SCIM Provisioning > Supported Identity Providers\nAcme supports SAML 2.0 single sign-on (SSO) with Okta, Microsoft Entra ID, Google Workspace, and Ping Identity. SAML SSO is included in Pro and Enterprise plans.",
+            "start_char": 29,
+            "end_char": 224,
+            "token_estimate": 34
+          },
+          "score": 0.016129,
+          "rank": 2
+        },
+        {
+          "chunk": {
+            "chunk_id": "refund_policy::hdr::002",
+            "doc_id": "refund_policy",
+            "heading": "Refund Policy > Refund Processing Timeline",
+            "text": "Refund Policy > Refund Processing Timeline\nApproved refunds are issued back to the original payment method within 5 to 10 business days. Wire transfer refunds require a verified bank remittance form submitted to billing@acme.example before finance can release funds.",
+            "start_char": 584,
+            "end_char": 838,
+            "token_estimate": 39
+          },
+          "score": 0.015873,
+          "rank": 3
+        }
+      ],
+      "answer": "I cannot find enough information in the provided documentation to answer this question.",
+      "cited_doc_ids": [],
+      "abstained": true,
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "groundedness": 1.0,
+        "citation_accuracy": 1.0,
+        "answer_relevance": 1.0,
+        "abstention_accuracy": 1.0,
+        "assertion_pass": 1.0
+      },
+      "assertion_failures": [],
+      "passed": true,
+      "latency_ms": 0.155,
+      "prompt_tokens": 211,
+      "completion_tokens": 17,
+      "cost_usd": 0.0
+    }
+  ]
+}
