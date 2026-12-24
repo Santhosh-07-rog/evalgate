@@ -9,8 +9,16 @@ from typing import Protocol
 
 from pydantic import BaseModel, Field
 
+from evalgate.metrics.generation import score_generation
 from evalgate.providers import build_provider
-from evalgate.schemas import CaseResult, EvalRun, ProviderConfig, RetrievedChunk
+from evalgate.schemas import (
+    CaseAssertions,
+    CaseResult,
+    Chunk,
+    EvalRun,
+    ProviderConfig,
+    RetrievedChunk,
+)
 
 _JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL | re.IGNORECASE)
 _JSON_OBJ_RE = re.compile(r"(\{.*\})", re.DOTALL)
@@ -20,6 +28,21 @@ class CalibrationLabel(BaseModel):
     """Human ground-truth judgment for calibrating an automated judge."""
 
     case_id: str
+    human_pass: bool
+    notes: str = ""
+
+
+class JudgeSuiteEntry(BaseModel):
+    """Standalone human-labeled candidate answer for generator-independent judge calibration."""
+
+    case_id: str
+    question: str
+    context_doc_id: str
+    context_text: str
+    candidate_answer: str
+    expected_doc_ids: list[str] = Field(default_factory=list)
+    reference_answer: str = ""
+    assertions: CaseAssertions = Field(default_factory=CaseAssertions)
     human_pass: bool
     notes: str = ""
 
@@ -187,6 +210,137 @@ def load_calibration_labels(path: str | Path) -> list[CalibrationLabel]:
     if not labels:
         raise ValueError(f"No calibration labels found in {file_path}")
     return labels
+
+
+def load_judge_suite(path: str | Path) -> list[JudgeSuiteEntry]:
+    """Load standalone balanced human-labeled judge benchmark cases from JSONL."""
+    file_path = Path(path).resolve()
+    if not file_path.is_file():
+        raise FileNotFoundError(f"Judge suite file not found: {file_path}")
+    entries: list[JudgeSuiteEntry] = []
+    seen: set[str] = set()
+    for line_no, raw in enumerate(file_path.read_text(encoding="utf-8").splitlines(), start=1):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        try:
+            item = JudgeSuiteEntry.model_validate_json(stripped)
+        except Exception as exc:
+            raise ValueError(
+                f"Invalid suite entry on line {line_no} of {file_path}: {exc}"
+            ) from exc
+        if item.case_id in seen:
+            raise ValueError(f"Duplicate case_id '{item.case_id}' in {file_path}")
+        seen.add(item.case_id)
+        entries.append(item)
+    if not entries:
+        raise ValueError(f"No judge suite entries found in {file_path}")
+    return entries
+
+
+def _entry_to_case_result(entry: JudgeSuiteEntry) -> CaseResult:
+    retrieved = [
+        RetrievedChunk(
+            chunk=Chunk(
+                chunk_id=f"{entry.context_doc_id}::suite::000",
+                doc_id=entry.context_doc_id,
+                heading=entry.context_doc_id,
+                text=entry.context_text,
+            ),
+            score=1.0,
+            rank=1,
+        )
+    ]
+    gen_metrics, failures, cited, abstained = score_generation(
+        answer=entry.candidate_answer,
+        retrieved=retrieved,
+        expected_doc_ids=entry.expected_doc_ids,
+        reference_answer=entry.reference_answer,
+        assertions=entry.assertions,
+    )
+    return CaseResult(
+        case_id=entry.case_id,
+        category="judge_suite",
+        question=entry.question,
+        expected_doc_ids=entry.expected_doc_ids,
+        retrieved=retrieved,
+        answer=entry.candidate_answer,
+        cited_doc_ids=cited,
+        abstained=abstained,
+        metrics=gen_metrics,
+        assertion_failures=failures,
+        passed=not failures and gen_metrics["groundedness"] >= 0.70,
+        latency_ms=0.0,
+        prompt_tokens=0,
+        completion_tokens=0,
+        cost_usd=0.0,
+    )
+
+
+def calibrate_judge_suite(
+    entries: list[JudgeSuiteEntry],
+    judge: Judge,
+    suite_id: str = "standalone-suite",
+) -> CalibrationReport:
+    """Calibrate a judge on a balanced standalone JSONL benchmark of PASS/FAIL examples."""
+    human_seq: list[bool] = []
+    pred_seq: list[bool] = []
+    verdicts: list[JudgeVerdict] = []
+    disagreements: list[JudgeDisagreement] = []
+    tp = fp = tn = fn = 0
+
+    for entry in entries:
+        case = _entry_to_case_result(entry)
+        verdict = judge.evaluate(case)
+        verdicts.append(verdict)
+        human_seq.append(entry.human_pass)
+        pred_seq.append(verdict.passed)
+
+        if entry.human_pass and verdict.passed:
+            tp += 1
+        elif not entry.human_pass and verdict.passed:
+            fp += 1
+        elif not entry.human_pass and not verdict.passed:
+            tn += 1
+        else:
+            fn += 1
+
+        if entry.human_pass != verdict.passed:
+            disagreements.append(
+                JudgeDisagreement(
+                    case_id=entry.case_id,
+                    human_pass=entry.human_pass,
+                    judge_pass=verdict.passed,
+                    judge_score=verdict.score,
+                    rationale=verdict.rationale,
+                    notes=entry.notes,
+                )
+            )
+
+    total = len(human_seq)
+    agreement = (tp + tn) / total if total else 0.0
+    precision = tp / (tp + fp) if (tp + fp) else 0.0
+    recall = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = (2.0 * precision * recall / (precision + recall)) if (precision + recall) else 0.0
+    kappa = cohens_kappa(human_seq, pred_seq)
+
+    return CalibrationReport(
+        judge_name=judge.name,
+        run_id=suite_id,
+        total_labeled=total,
+        agreement_rate=round(agreement, 4),
+        cohens_kappa=round(kappa, 4),
+        kappa_band=interpret_kappa(kappa),
+        tp=tp,
+        fp=fp,
+        tn=tn,
+        fn=fn,
+        precision=round(precision, 4),
+        recall=round(recall, 4),
+        f1=round(f1, 4),
+        verdicts=verdicts,
+        disagreements=disagreements,
+    )
 
 
 def cohens_kappa(human: list[bool], predicted: list[bool]) -> float:

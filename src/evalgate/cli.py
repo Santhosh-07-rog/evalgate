@@ -15,7 +15,9 @@ from evalgate.judge import (
     LLMJudge,
     RuleBaselineJudge,
     calibrate_judge,
+    calibrate_judge_suite,
     load_calibration_labels,
+    load_judge_suite,
     render_calibration_markdown,
 )
 from evalgate.reporters import (
@@ -104,8 +106,6 @@ def _cmd_report(args: argparse.Namespace) -> int:
 
 
 def _cmd_calibrate(args: argparse.Namespace) -> int:
-    run = load_run(args.run, args.history_dir)
-    labels = load_calibration_labels(args.labels)
     if args.judge == "rule":
         judge = RuleBaselineJudge(pass_threshold=args.pass_threshold)
     else:
@@ -117,7 +117,20 @@ def _cmd_calibrate(args: argparse.Namespace) -> int:
         )
         judge = LLMJudge(p_cfg, pass_threshold=args.pass_threshold)
 
-    report = calibrate_judge(run, labels, judge)
+    if args.suite:
+        entries = load_judge_suite(args.suite)
+        report = calibrate_judge_suite(entries, judge, suite_id=Path(args.suite).stem)
+    elif args.run and args.labels:
+        run = load_run(args.run, args.history_dir)
+        labels = load_calibration_labels(args.labels)
+        report = calibrate_judge(run, labels, judge)
+    else:
+        print(
+            "Provide either --suite <suite.jsonl> or both --run and --labels.",
+            file=sys.stderr,
+        )
+        return 1
+
     md = render_calibration_markdown(report)
     if args.out:
         out = Path(args.out)
@@ -210,8 +223,13 @@ def build_parser() -> argparse.ArgumentParser:
     rep_p.set_defaults(func=_cmd_report)
 
     cal_p = sub.add_parser("calibrate", help="Calibrate an automated judge against human labels.")
-    cal_p.add_argument("--run", required=True, help="Run ID or JSON path to evaluate.")
-    cal_p.add_argument("--labels", required=True, help="Human-labeled calibration JSONL file.")
+    cal_p.add_argument("--run", default=None, help="Run ID or JSON path to evaluate.")
+    cal_p.add_argument("--labels", default=None, help="Human-labeled calibration JSONL file.")
+    cal_p.add_argument(
+        "--suite",
+        default=None,
+        help="Standalone balanced judge benchmark JSONL (overrides --run/--labels).",
+    )
     cal_p.add_argument(
         "--judge", choices=["rule", "ollama", "openai_compat"], default="rule"
     )

@@ -11,9 +11,11 @@ from evalgate.judge import (
     LLMJudge,
     RuleBaselineJudge,
     calibrate_judge,
+    calibrate_judge_suite,
     cohens_kappa,
     interpret_kappa,
     load_calibration_labels,
+    load_judge_suite,
 )
 from evalgate.providers.base import GenerationResponse
 from evalgate.runner import run_evaluation
@@ -88,3 +90,21 @@ def test_load_calibration_labels_fixture(acme_dataset_path: Path) -> None:
     labels = load_calibration_labels(acme_dataset_path / "judge_calibration.jsonl")
     assert len(labels) == 10
     assert all(isinstance(item.human_pass, bool) for item in labels)
+
+
+def test_balanced_judge_suite_surfaces_real_kappa_and_disagreements(
+    acme_dataset_path: Path,
+) -> None:
+    entries = load_judge_suite(acme_dataset_path / "judge_suite.jsonl")
+    assert len(entries) == 12
+    assert sum(1 for e in entries if e.human_pass) == 6
+    assert sum(1 for e in entries if not e.human_pass) == 6
+
+    report = calibrate_judge_suite(entries, RuleBaselineJudge(), suite_id="acme-balanced-v1")
+    assert report.total_labeled == 12
+    assert report.tp == 6
+    assert report.tn >= 4
+    assert report.cohens_kappa >= 0.65
+    # Verify non-degenerate confusion matrix with real precision & recall.
+    assert report.precision > 0.0
+    assert report.recall == 1.0
