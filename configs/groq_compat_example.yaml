@@ -1,0 +1,30 @@
+name: groq-compat-devdocs
+description: Fast Groq OpenAI-compatible evaluation recipe on dev_docs.
+dataset_path: datasets/dev_docs
+chunker:
+  kind: heading
+  chunk_size: 120
+  overlap: 20
+retriever:
+  kind: hybrid
+  top_k: 3
+  rrf_k: 60
+  bm25_weight: 0.45
+  tfidf_weight: 0.25
+  dense_weight: 0.30
+  embedding:
+    kind: char_ngram
+    model: hash-ngram-256
+    dimensions: 256
+  reranker: lexical_overlap
+  rerank_candidates: 10
+provider:
+  kind: openai_compat
+  model: llama-3.3-70b-versatile
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: GROQ_API_KEY
+  temperature: 0.0
+  max_tokens: 320
+abstention_threshold: 0.40
+coverage_mode: idf
+seed: 42

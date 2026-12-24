@@ -46,7 +46,7 @@ flowchart LR
 - **Pluggable Dense Embeddings & Reranker Hook:** Supports deterministic `$0` signed feature-hash word+char n-gram embeddings (`char_ngram`) for CI, plus stdlib HTTP clients for **Ollama** (`/api/embed`) and **OpenAI-compatible** (`/embeddings`) models — fused via **3-way RRF** (`BM25 + TF-IDF + Dense`) and an optional second-stage **reranker** (`lexical_overlap` or custom `Reranker` protocol).
 - **LLM-as-a-Judge Calibration:** Built-in `evalgate calibrate` evaluates rule-based or live LLM judges (`ollama` / `openai_compat`) against human-labeled JSONL fixtures, reporting **Cohen's kappa ($\kappa$)**, confusion matrix, precision/recall/F1, and disagreement traces.
 - **FastAPI Service & Docker Stack:** Optional `.[api]` extra exposes `/health`, `/api/runs`, `/api/runs/{run_id}`, `/api/compare`, `/api/gate`, `/api/configs`, and `/` live leaderboard with path-traversal guards and a multi-stage non-root `Dockerfile` + `docker-compose.yml`.
-- **Standalone Interactive Leaderboard:** Generates a single offline/GitHub-Pages-ready HTML report (`docs/index.html`) with metric trend charts, clickable run leaderboard, and a searchable/filterable failure trace explorer.
+- **Standalone Interactive Leaderboard:** Generates a single offline/GitHub-Pages-ready HTML report (`docs/index.html`) with dataset-filtered metric trend charts, clickable run leaderboard, **side-by-side A/B run diff viewer** (delta ribbon + 2-column case comparison), and a searchable/filterable failure trace explorer.
 
 ---
 
@@ -73,7 +73,9 @@ evalgate list-runs
 evalgate compare --baseline <BASE_RUN_ID> --candidate <CAND_RUN_ID>
 evalgate gate --baseline <BASE_RUN_ID> --candidate <CAND_RUN_ID> --policy configs/regression_gate.yaml
 
-# 5. Calibrate automated judge against human-labeled examples (Cohen's kappa)
+# 5. Calibrate automated judge against a balanced 12-case suite (6 PASS / 6 FAIL)
+evalgate calibrate --suite datasets/acme_support/judge_suite.jsonl --judge rule
+# Or against a saved run + human labels:
 evalgate calibrate --run <CAND_RUN_ID> --labels datasets/acme_support/judge_calibration.jsonl --judge rule
 
 # 6. Build interactive HTML leaderboard (open docs/index.html in any browser)
@@ -106,7 +108,15 @@ Adding **3-way Hybrid RRF** (`BM25 + TF-IDF + char_ngram dense`), `mmr_lambda=0.
 | `dev_docs` | `0.8333` | **`0.9048` (+0.0715)** | 12/14 (85.7%) | `2.50 ms` |
 | `acme_support` | `0.7083` | `0.6875` (-0.0208, MMR diversity trade-off) | **16/16 (100.0%)** | `2.55 ms` |
 
-To plug in neural embeddings (OpenAI, Gemini, Voyage, or vLLM), see [configs/openai_embeddings_example.yaml](configs/openai_embeddings_example.yaml).
+To plug in neural embeddings (OpenAI, Gemini, Voyage, or vLLM), see [configs/openai_embeddings_example.yaml](configs/openai_embeddings_example.yaml). Ready-to-run cloud LLM templates are included at [configs/gemini_compat_example.yaml](configs/gemini_compat_example.yaml) and [configs/groq_compat_example.yaml](configs/groq_compat_example.yaml).
+
+### Balanced Judge Calibration (`datasets/acme_support/judge_suite.jsonl`)
+
+Running `evalgate calibrate --suite datasets/acme_support/judge_suite.jsonl --judge rule` against 12 balanced human-labeled examples (6 PASS / 6 FAIL covering hallucinations, wrong numbers, missing citations, fake doc IDs, missed abstentions, and false refusals):
+
+- **Agreement:** `83.3%` (`10/12`) · **Cohen's Kappa (κ):** **`0.6667` (`substantial`)**
+- **Confusion Matrix:** `TP = 6, FN = 0, FP = 2, TN = 4` · **Precision / Recall / F1:** `0.7500` / `1.0000` / `0.8571`
+- **Actionable Insight:** Both false positives (`j-08-missing-cite-fail` and `j-12-fake-doc-cite-fail`) scored `grounded=1.00, citation=0.00, assertions=1.00` — motivating a citation-floor policy when strict provenance is required.
 
 ---
 
@@ -158,7 +168,8 @@ To run against a live API (OpenAI, Gemini, Groq, or vLLM), copy [`configs/openai
 - [x] LLM-as-a-Judge evaluator with human-label calibration (Cohen's kappa)
 - [x] FastAPI REST service & multi-stage Docker Compose stack
 - [x] Dense embedding adapters (`char_ngram`, `ollama`, `openai_compat`), 3-way Hybrid RRF, and second-stage reranker hook
-- [ ] Real neural LLM/embedding runs (Ollama / Gemini / Groq) + interactive prompt A/B diff view
+- [x] Balanced 12-case judge calibration suite (`--suite`) & interactive side-by-side A/B diff view in leaderboard
+- [ ] Run live neural LLM benchmark (`gemini` / `groq` / `ollama`) and compare cost vs. quality
 - [ ] `evalgate init` client-scaffolding CLI & OpenTelemetry trace export
 
 ## License
