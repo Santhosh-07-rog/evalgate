@@ -80,6 +80,10 @@ def test_cli_run_report_and_gate_flow(tmp_path: Path) -> None:
     rc_report = main(["report", "--history-dir", str(history), "--out", str(html_out)])
     assert rc_report == 0
     html = html_out.read_text(encoding="utf-8")
-    assert "<svg id=\"trend-chart\"" in html
+    assert '<svg id="trend-chart"' in html
+    assert 'id="trend-dataset"' in html
+    assert 'id="ab-base"' in html
+    assert 'id="ab-cand"' in html
+    assert "Side-by-Side A/B Run Comparison" in html
     assert "hybrid-heading-acme" in html
     assert "naive-regression-demo" in html

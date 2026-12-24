@@ -148,6 +148,28 @@ def render_html_leaderboard(runs: list[EvalRun], title: str = "EvalGate Leaderbo
     white-space: pre-wrap;
   }}
   .fail-list {{ color: var(--red); margin: 0; padding-left: 18px; }}
+  .delta-grid {{
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 10px; margin: 12px 0 14px;
+  }}
+  .delta-card {{
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  }}
+  .delta-pos {{ color: var(--green); font-weight: 700; font-variant-numeric: tabular-nums; }}
+  .delta-neg {{ color: var(--red); font-weight: 700; font-variant-numeric: tabular-nums; }}
+  .delta-flat {{ color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }}
+  .ab-grid {{
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px;
+  }}
+  .ab-col {{
+    background: #0d1424; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    display: grid; gap: 6px;
+  }}
+  .ab-title {{
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.78rem; color: var(--muted); font-family: ui-monospace, monospace;
+  }}
+  .ab-answer {{ white-space: pre-wrap; font-size: 0.84rem; }}
   .empty {{ color: var(--muted); padding: 24px; text-align: center; }}
   footer {{ margin-top: 36px; color: var(--muted); font-size: 0.78rem; text-align: center; }}
 </style>
@@ -168,6 +190,8 @@ def render_html_leaderboard(runs: list[EvalRun], title: str = "EvalGate Leaderbo
     <div class="section-head">
       <h2>Metric Trend Across Runs</h2>
       <div class="controls">
+        <label for="trend-dataset" style="color:var(--muted);font-size:0.82rem;">Dataset:</label>
+        <select id="trend-dataset"><option value="all">All datasets</option></select>
         <label for="metric-select" style="color:var(--muted);font-size:0.82rem;">Metric:</label>
         <select id="metric-select">
           <option value="pass_rate">Pass Rate</option>
@@ -206,6 +230,24 @@ def render_html_leaderboard(runs: list[EvalRun], title: str = "EvalGate Leaderbo
 
   <section class="section">
     <div class="section-head">
+      <h2>Side-by-Side A/B Run Comparison</h2>
+      <div class="controls">
+        <label for="ab-base" style="color:var(--muted);font-size:0.82rem;">A:</label>
+        <select id="ab-base"></select>
+        <label for="ab-cand" style="color:var(--muted);font-size:0.82rem;">B:</label>
+        <select id="ab-cand"></select>
+        <button data-ab-filter="changed" class="active">Changed</button>
+        <button data-ab-filter="regressed">Regressed</button>
+        <button data-ab-filter="improved">Improved</button>
+        <button data-ab-filter="all">All</button>
+      </div>
+    </div>
+    <div id="ab-deltas" class="delta-grid"></div>
+    <div id="ab-list" class="case-list"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
       <h2 id="case-heading">Case Explorer</h2>
       <div class="controls">
         <button data-filter="all" class="active">All</button>
@@ -224,6 +266,67 @@ def render_html_leaderboard(runs: list[EvalRun], title: str = "EvalGate Leaderbo
 const RUNS = {data_json};
 let selectedIdx = RUNS.length - 1;
 let statusFilter = "all";
+let abFilter = "changed";
+const COMPOSITE_KEYS = ["recall_at_k", "groundedness", "citation_accuracy", "assertion_pass"];
+
+function compositeScore(c) {{
+  const vals = COMPOSITE_KEYS.filter(k => c.metrics && typeof c.metrics[k] === "number").map(k => c.metrics[k]);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+}}
+
+function fmtDelta(v, digits) {{
+  const d = digits === undefined ? 3 : digits;
+  const sign = v > 0 ? "+" : "";
+  return sign + v.toFixed(d);
+}}
+
+function deltaClass(v, invert) {{
+  const eps = 1e-4;
+  if (Math.abs(v) < eps) return "delta-flat";
+  const good = invert ? v < 0 : v > 0;
+  return good ? "delta-pos" : "delta-neg";
+}}
+
+function populateTrendDatasets() {{
+  const sel = document.getElementById("trend-dataset");
+  const prev = sel.value;
+  sel.innerHTML = "";
+  sel.appendChild(el("option", {{ value: "all", text: "All datasets" }}));
+  const sets = [...new Set(RUNS.map(r => r.dataset))].sort();
+  for (const ds of sets) sel.appendChild(el("option", {{ value: ds, text: ds }}));
+  if (sets.includes(prev)) sel.value = prev;
+}}
+
+function populateAbSelectors() {{
+  const baseSel = document.getElementById("ab-base");
+  const candSel = document.getElementById("ab-cand");
+  baseSel.innerHTML = "";
+  candSel.innerHTML = "";
+  RUNS.forEach((r, i) => {{
+    const label = r.name + " · " + r.dataset + " (" + r.run_id.slice(0, 8) + ")";
+    baseSel.appendChild(el("option", {{ value: String(i), text: label }}));
+    candSel.appendChild(el("option", {{ value: String(i), text: label }}));
+  }});
+  if (RUNS.length >= 2) {{
+    const candIdx = RUNS.length - 1;
+    const candDs = RUNS[candIdx].dataset;
+    const candName = RUNS[candIdx].name;
+    let baseIdx = -1;
+    for (let i = candIdx - 1; i >= 0; i--) {{
+      if (RUNS[i].dataset === candDs && RUNS[i].name !== candName) {{ baseIdx = i; break; }}
+    }}
+    if (baseIdx < 0) {{
+      for (let i = candIdx - 1; i >= 0; i--) {{
+        if (RUNS[i].dataset === candDs) {{ baseIdx = i; break; }}
+      }}
+    }}
+    baseSel.value = String(baseIdx >= 0 ? baseIdx : candIdx - 1);
+    candSel.value = String(candIdx);
+  }} else if (RUNS.length === 1) {{
+    baseSel.value = "0";
+    candSel.value = "0";
+  }}
+}}
 
 function el(tag, attrs, children) {{
   const node = document.createElement(tag);
@@ -295,6 +398,9 @@ function renderTrend() {{
   }};
   if (!RUNS.length) return;
   const key = document.getElementById("metric-select").value;
+  const dsFilter = document.getElementById("trend-dataset").value;
+  const visible = RUNS.map((r, idx) => ({{ r, idx }})).filter(x => dsFilter === "all" || x.r.dataset === dsFilter);
+  if (!visible.length) return;
   const padL = 48, padR = 26, padT = 20, padB = 34;
   const w = 900 - padL - padR, h = 220 - padT - padB;
   for (let i = 0; i <= 4; i++) {{
@@ -302,11 +408,11 @@ function renderTrend() {{
     add("line", {{ x1: padL, y1: y, x2: padL + w, y2: y, stroke: "#24304a", "stroke-dasharray": "4 4" }});
     add("text", {{ x: padL - 8, y: y + 4, fill: "#94a3b8", "font-size": 11, "text-anchor": "end" }}, (1 - i * 0.25).toFixed(2));
   }}
-  const pts = RUNS.map((r, i) => {{
-    const x = RUNS.length === 1 ? padL + w / 2 : padL + (w * i) / (RUNS.length - 1);
+  const pts = visible.map(({{ r, idx }}, pos) => {{
+    const x = visible.length === 1 ? padL + w / 2 : padL + (w * pos) / (visible.length - 1);
     const val = Math.max(0, Math.min(1, metricOf(r, key)));
     const y = padT + h * (1 - val);
-    return {{ x, y, val, run: r, idx: i }};
+    return {{ x, y, val, run: r, idx }};
   }});
   if (pts.length > 1) {{
     add("polyline", {{
@@ -415,6 +521,104 @@ function renderCases() {{
   }}
 }}
 
+function renderAbColumn(tag, run, c) {{
+  const col = el("div", {{ class: "ab-col" }});
+  col.appendChild(el("div", {{ class: "ab-title" }}, [
+    el("span", {{ text: tag + ": " + run.name }}),
+    el("span", {{ class: "badge " + (c.passed ? "ok" : "bad"), text: c.passed ? "PASS" : "FAIL" }}),
+  ]));
+  const retrieved = c.retrieved.map(r => r.chunk.doc_id).join(", ") || "none";
+  col.appendChild(el("div", {{ class: "meta-row" }}, [
+    el("span", {{ class: "pill", text: "docs: " + retrieved }}),
+    el("span", {{ class: "pill", text: "cited: " + (c.cited_doc_ids.join(", ") || "none") }}),
+    el("span", {{ class: "pill", text: "score: " + compositeScore(c).toFixed(3) }}),
+  ]));
+  col.appendChild(el("div", {{ class: "ab-answer", text: c.answer }}));
+  if (c.assertion_failures && c.assertion_failures.length) {{
+    const ul = el("ul", {{ class: "fail-list" }});
+    for (const f of c.assertion_failures) ul.appendChild(el("li", {{ text: f }}));
+    col.appendChild(ul);
+  }}
+  return col;
+}}
+
+function renderAbComparison() {{
+  const deltaGrid = document.getElementById("ab-deltas");
+  const list = document.getElementById("ab-list");
+  deltaGrid.innerHTML = "";
+  list.innerHTML = "";
+  if (RUNS.length < 1) return;
+  const baseIdx = Number(document.getElementById("ab-base").value || 0);
+  const candIdx = Number(document.getElementById("ab-cand").value || 0);
+  const baseRun = RUNS[baseIdx];
+  const candRun = RUNS[candIdx];
+  if (!baseRun || !candRun) return;
+
+  const bm = baseRun.summary.mean_metrics || {{}};
+  const cm = candRun.summary.mean_metrics || {{}};
+  const deltaSpecs = [
+    ["Pass Rate Δ", (candRun.summary.pass_rate - baseRun.summary.pass_rate) * 100, 1, "%", false],
+    ["Recall@k Δ", (cm.recall_at_k || 0) - (bm.recall_at_k || 0), 3, "", false],
+    ["Precision@k Δ", (cm.precision_at_k || 0) - (bm.precision_at_k || 0), 3, "", false],
+    ["MRR Δ", (cm.mrr || 0) - (bm.mrr || 0), 3, "", false],
+    ["Grounded Δ", (cm.groundedness || 0) - (bm.groundedness || 0), 3, "", false],
+    ["Relevance Δ", (cm.answer_relevance || 0) - (bm.answer_relevance || 0), 3, "", false],
+    ["p95 Latency Δ", candRun.summary.latency_p95_ms - baseRun.summary.latency_p95_ms, 2, " ms", true],
+    ["Avg Cost Δ", candRun.summary.avg_cost_usd - baseRun.summary.avg_cost_usd, 5, "$", true],
+  ];
+  for (const [label, val, digits, unit, invert] of deltaSpecs) {{
+    const formatted = unit === "$" ? (val > 0 ? "+$" : val < 0 ? "-$" : "$") + Math.abs(val).toFixed(digits) : fmtDelta(val, digits) + unit;
+    deltaGrid.appendChild(el("div", {{ class: "delta-card" }}, [
+      el("div", {{ class: "kpi-label", text: label }}),
+      el("div", {{ class: deltaClass(val, invert), text: formatted }}),
+    ]));
+  }}
+
+  const baseMap = new Map(baseRun.cases.map(c => [c.case_id, c]));
+  const shared = [];
+  for (const c of candRun.cases) {{
+    const b = baseMap.get(c.case_id);
+    if (!b) continue;
+    const d = compositeScore(c) - compositeScore(b);
+    let kind = "unchanged";
+    if ((!b.passed && c.passed) || d > 0.001) kind = "improved";
+    else if ((b.passed && !c.passed) || d < -0.001) kind = "regressed";
+    else if (b.answer !== c.answer) kind = "text_changed";
+    shared.push({{ b, c, d, kind }});
+  }}
+  if (!shared.length) {{
+    list.appendChild(el("div", {{ class: "card empty", text: "Runs use different datasets — select two runs from the same dataset to diff cases." }}));
+    return;
+  }}
+  const shown = shared.filter(item => {{
+    if (abFilter === "all") return true;
+    if (abFilter === "regressed") return item.kind === "regressed";
+    if (abFilter === "improved") return item.kind === "improved";
+    return item.kind !== "unchanged";
+  }});
+  if (!shown.length) {{
+    list.appendChild(el("div", {{ class: "card empty", text: "No case differences match this filter (" + shared.length + " shared cases inspected)." }}));
+    return;
+  }}
+  for (const item of shown) {{
+    const badgeCls = item.kind === "improved" ? "ok" : item.kind === "regressed" ? "bad" : "";
+    const badgeTxt = item.kind === "improved" ? "IMPROVED" : item.kind === "regressed" ? "REGRESSED" : item.kind === "text_changed" ? "CHANGED" : "SAME";
+    const card = el("details", {{ class: "case" }}, [
+      el("summary", {{ class: "case-head" }}, [
+        el("span", {{ class: "badge " + badgeCls, text: badgeTxt }}),
+        el("span", {{ class: "mono", style: "color:var(--muted)", text: item.c.case_id }}),
+        el("span", {{ class: "pill", text: "Δ " + fmtDelta(item.d, 3) }}),
+        el("span", {{ class: "case-q", text: item.c.question }}),
+      ]),
+      el("div", {{ class: "ab-grid" }}, [
+        renderAbColumn("A", baseRun, item.b),
+        renderAbColumn("B", candRun, item.c),
+      ]),
+    ]);
+    list.appendChild(card);
+  }}
+}}
+
 function selectRun(idx) {{
   selectedIdx = idx;
   renderHeaderAndKpis();
@@ -425,6 +629,9 @@ function selectRun(idx) {{
 }}
 
 document.getElementById("metric-select").addEventListener("change", renderTrend);
+document.getElementById("trend-dataset").addEventListener("change", renderTrend);
+document.getElementById("ab-base").addEventListener("change", renderAbComparison);
+document.getElementById("ab-cand").addEventListener("change", renderAbComparison);
 document.getElementById("cat-filter").addEventListener("change", renderCases);
 document.getElementById("search-box").addEventListener("input", renderCases);
 document.querySelectorAll("button[data-filter]").forEach(btn => {{
@@ -435,9 +642,23 @@ document.querySelectorAll("button[data-filter]").forEach(btn => {{
     renderCases();
   }});
 }});
+document.querySelectorAll("button[data-ab-filter]").forEach(btn => {{
+  btn.addEventListener("click", () => {{
+    abFilter = btn.getAttribute("data-ab-filter");
+    document.querySelectorAll("button[data-ab-filter]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderAbComparison();
+  }});
+}});
 
-if (RUNS.length) selectRun(selectedIdx);
-else renderHeaderAndKpis();
+if (RUNS.length) {{
+  populateTrendDatasets();
+  populateAbSelectors();
+  selectRun(selectedIdx);
+  renderAbComparison();
+}} else {{
+  renderHeaderAndKpis();
+}}
 </script>
 </body>
 </html>
