@@ -23,6 +23,7 @@ from evalgate.retrievers import (
     compute_idf_evidence_coverage,
 )
 from evalgate.schemas import CaseResult, EvalConfig, EvalRun, MetricCI, RunSummary
+from evalgate.tracing import SpanRecorder
 
 _CORE_METRICS = (
     "recall_at_k",
@@ -131,9 +132,11 @@ def run_evaluation(
     config: EvalConfig,
     git_sha: str | None = None,
     min_groundedness_pass: float = 0.7,
+    trace_out: str | Path | None = None,
 ) -> EvalRun:
     """Execute a complete end-to-end RAG evaluation run from an EvalConfig."""
     now = datetime.now(UTC)
+    recorder = SpanRecorder()
     dataset_name, documents, cases = load_dataset(config.dataset_path)
     chunks = chunk_documents(documents, config.chunker)
     retriever = build_retriever(chunks, config.retriever)
@@ -141,58 +144,120 @@ def run_evaluation(
     provider = build_provider(config.provider, config.abstention_threshold)
 
     results: list[CaseResult] = []
-    for case in cases:
-        t0 = time.perf_counter()
-        if reranker is not None:
-            pool_k = max(config.retriever.top_k, config.retriever.rerank_candidates)
-            candidates = retriever.retrieve(case.question, pool_k)
-            retrieved = reranker.rerank(case.question, candidates, config.retriever.top_k)
-        else:
-            retrieved = retriever.retrieve(case.question, config.retriever.top_k)
-        if config.coverage_mode == "idf":
-            evidence_cov = compute_idf_evidence_coverage(case.question, retrieved, chunks)
-        else:
-            evidence_cov = compute_evidence_coverage(case.question, retrieved)
-        generation = provider.generate(case.question, retrieved, evidence_cov)
-        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+    with recorder.span(
+        "evalgate.run",
+        attributes={
+            "evalgate.config.name": config.name,
+            "evalgate.dataset": dataset_name,
+            "evalgate.chunker": config.chunker.kind,
+            "evalgate.retriever": config.retriever.kind,
+            "evalgate.reranker": config.retriever.reranker,
+            "evalgate.provider": config.provider.kind,
+            "evalgate.model": config.provider.model,
+            "evalgate.doc_count": len(documents),
+            "evalgate.chunk_count": len(chunks),
+        },
+    ) as run_attrs:
+        for case in cases:
+            with recorder.span(
+                "evalgate.case",
+                attributes={"case.id": case.case_id, "case.category": case.category},
+            ) as case_attrs:
+                t0 = time.perf_counter()
+                with recorder.span(
+                    "evalgate.retrieve",
+                    attributes={"retriever.kind": config.retriever.kind},
+                ) as ret_attrs:
+                    if reranker is not None:
+                        pool_k = max(config.retriever.top_k, config.retriever.rerank_candidates)
+                        candidates = retriever.retrieve(case.question, pool_k)
+                        ret_attrs["retriever.hit_count"] = len(candidates)
+                    else:
+                        retrieved = retriever.retrieve(case.question, config.retriever.top_k)
+                        ret_attrs["retriever.hit_count"] = len(retrieved)
 
-        ret_metrics = score_retrieval(case.expected_doc_ids, retrieved, config.retriever.top_k)
-        gen_metrics, failures, cited, abstained = score_generation(
-            answer=generation.text,
-            retrieved=retrieved,
-            expected_doc_ids=case.expected_doc_ids,
-            reference_answer=case.reference_answer,
-            assertions=case.assertions,
-        )
-        metrics = {**ret_metrics, **gen_metrics}
-        cost_usd = estimate_cost_usd(
-            generation.prompt_tokens,
-            generation.completion_tokens,
-            config.provider.prompt_cost_per_1k,
-            config.provider.completion_cost_per_1k,
-        )
-        passed = not failures and metrics["groundedness"] >= min_groundedness_pass
-        results.append(
-            CaseResult(
-                case_id=case.case_id,
-                category=case.category,
-                question=case.question,
-                expected_doc_ids=case.expected_doc_ids,
-                retrieved=retrieved,
-                answer=generation.text,
-                cited_doc_ids=cited,
-                abstained=abstained,
-                metrics=metrics,
-                assertion_failures=failures,
-                passed=passed,
-                latency_ms=elapsed_ms,
-                prompt_tokens=generation.prompt_tokens,
-                completion_tokens=generation.completion_tokens,
-                cost_usd=cost_usd,
-            )
-        )
+                if reranker is not None:
+                    with recorder.span(
+                        "evalgate.rerank",
+                        attributes={
+                            "reranker.kind": config.retriever.reranker,
+                            "reranker.candidates": len(candidates),
+                        },
+                    ) as rr_attrs:
+                        retrieved = reranker.rerank(
+                            case.question, candidates, config.retriever.top_k
+                        )
+                        rr_attrs["reranker.top_k"] = len(retrieved)
 
-    summary = _aggregate_summary(results, seed=config.seed)
+                if config.coverage_mode == "idf":
+                    evidence_cov = compute_idf_evidence_coverage(case.question, retrieved, chunks)
+                else:
+                    evidence_cov = compute_evidence_coverage(case.question, retrieved)
+
+                with recorder.span(
+                    "evalgate.generate",
+                    attributes={"llm.model": config.provider.model},
+                ) as gen_attrs:
+                    generation = provider.generate(case.question, retrieved, evidence_cov)
+                    gen_attrs["llm.prompt_tokens"] = generation.prompt_tokens
+                    gen_attrs["llm.completion_tokens"] = generation.completion_tokens
+
+                elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+
+                with recorder.span("evalgate.score") as score_attrs:
+                    ret_metrics = score_retrieval(
+                        case.expected_doc_ids, retrieved, config.retriever.top_k
+                    )
+                    gen_metrics, failures, cited, abstained = score_generation(
+                        answer=generation.text,
+                        retrieved=retrieved,
+                        expected_doc_ids=case.expected_doc_ids,
+                        reference_answer=case.reference_answer,
+                        assertions=case.assertions,
+                    )
+                    metrics = {**ret_metrics, **gen_metrics}
+                    score_attrs["metric.recall_at_k"] = metrics["recall_at_k"]
+                    score_attrs["metric.groundedness"] = metrics["groundedness"]
+                    score_attrs["metric.assertion_failures"] = len(failures)
+
+                cost_usd = estimate_cost_usd(
+                    generation.prompt_tokens,
+                    generation.completion_tokens,
+                    config.provider.prompt_cost_per_1k,
+                    config.provider.completion_cost_per_1k,
+                )
+                passed = not failures and metrics["groundedness"] >= min_groundedness_pass
+                case_attrs["case.passed"] = passed
+                case_attrs["case.abstained"] = abstained
+                case_attrs["case.cost_usd"] = cost_usd
+
+                results.append(
+                    CaseResult(
+                        case_id=case.case_id,
+                        category=case.category,
+                        question=case.question,
+                        expected_doc_ids=case.expected_doc_ids,
+                        retrieved=retrieved,
+                        answer=generation.text,
+                        cited_doc_ids=cited,
+                        abstained=abstained,
+                        metrics=metrics,
+                        assertion_failures=failures,
+                        passed=passed,
+                        latency_ms=elapsed_ms,
+                        prompt_tokens=generation.prompt_tokens,
+                        completion_tokens=generation.completion_tokens,
+                        cost_usd=cost_usd,
+                    )
+                )
+
+        summary = _aggregate_summary(results, seed=config.seed)
+        run_attrs["evalgate.pass_rate"] = summary.pass_rate
+        run_attrs["evalgate.total_cases"] = summary.total_cases
+
+    if trace_out is not None:
+        recorder.write_jsonl(trace_out)
+
     return EvalRun(
         run_id=_build_run_id(config.name, dataset_name, now),
         timestamp_utc=now.isoformat(),

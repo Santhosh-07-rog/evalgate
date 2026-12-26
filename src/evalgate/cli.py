@@ -26,6 +26,7 @@ from evalgate.reporters import (
     render_run_markdown,
 )
 from evalgate.runner import load_config, run_evaluation
+from evalgate.scaffold import scaffold_suite
 from evalgate.schemas import ProviderConfig
 from evalgate.store import (
     DEFAULT_HISTORY_DIR,
@@ -38,7 +39,7 @@ from evalgate.store import (
 
 def _cmd_run(args: argparse.Namespace) -> int:
     config = load_config(args.config)
-    run = run_evaluation(config)
+    run = run_evaluation(config, trace_out=args.traces_out)
     saved_path = save_run(run, args.history_dir)
 
     if args.markdown_out:
@@ -48,6 +49,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
     s = run.summary
     print(f"Run saved: {saved_path}")
+    if args.traces_out:
+        print(f"Traces:    {args.traces_out}")
     print(f"Run ID:    {run.run_id}")
     print(f"Dataset:   {run.dataset_name} ({run.corpus_doc_count} docs, {run.chunk_count} chunks)")
     print(f"Pass rate: {s.passed_cases}/{s.total_cases} ({s.pass_rate * 100:.1f}%)")
@@ -142,6 +145,20 @@ def _cmd_calibrate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_init(args: argparse.Namespace) -> int:
+    created = scaffold_suite(
+        name=args.name,
+        output_dir=args.output_dir,
+        provider=args.provider,
+        force=args.force,
+    )
+    print(f"Scaffolded EvalGate suite '{args.name}':")
+    for label, path in created.items():
+        print(f"  {label:7s} {path}")
+    print(f"\nNext: evalgate run --config {created['config']}")
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     try:
         import uvicorn
@@ -199,6 +216,11 @@ def build_parser() -> argparse.ArgumentParser:
     run_p.add_argument(
         "--markdown-out", default=None, help="Optional Markdown summary output path."
     )
+    run_p.add_argument(
+        "--traces-out",
+        default=None,
+        help="Optional OTel-compatible JSONL trace spans output path.",
+    )
     run_p.set_defaults(func=_cmd_run)
 
     cmp_p = sub.add_parser("compare", help="Compare candidate run against a baseline run.")
@@ -240,6 +262,15 @@ def build_parser() -> argparse.ArgumentParser:
     cal_p.add_argument("--history-dir", default=str(DEFAULT_HISTORY_DIR))
     cal_p.add_argument("--out", default=None, help="Optional Markdown report output path.")
     cal_p.set_defaults(func=_cmd_calibrate)
+
+    init_p = sub.add_parser("init", help="Scaffold a new domain dataset, YAML config, and gate.")
+    init_p.add_argument("--name", required=True, help="Client or domain suite name.")
+    init_p.add_argument("--output-dir", default=".", help="Target root directory.")
+    init_p.add_argument(
+        "--provider", choices=["mock", "ollama", "openai_compat"], default="mock"
+    )
+    init_p.add_argument("--force", action="store_true", help="Overwrite existing scaffold files.")
+    init_p.set_defaults(func=_cmd_init)
 
     srv_p = sub.add_parser("serve", help="Start the FastAPI dashboard & REST API server.")
     srv_p.add_argument("--host", default="127.0.0.1")
