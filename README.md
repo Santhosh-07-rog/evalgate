@@ -42,6 +42,9 @@ flowchart LR
 - **FDE-ready vertical suites:** Two drop-in domain datasets included out of the box:
   - `datasets/acme_support/` — Enterprise SaaS policy/support RAG (16 cases including security, SLA, billing, SCIM, retention, and unanswerable abstention checks)
   - `datasets/dev_docs/` — Developer API & SDK docs RAG (14 cases including OAuth, `HTTP 429` / `ERR_RATE_LIMIT`, HMAC webhook verification, pagination, and abstention checks)
+- **FDE Client Scaffolding (`evalgate init`):** Bootstraps a complete runnable domain dataset (`corpus/overview.md` + `cases.jsonl`), validated 3-way hybrid YAML config, and CI gate policy in one command — zero Python edits needed.
+- **OTel-Compatible Trace Export (`--traces-out`):** Records hierarchical nanosecond-precision JSONL spans (`evalgate.run` → `evalgate.case` → `retrieve` / `rerank` / `generate` / `score`) with zero SDK bloat.
+- **PR Regression Bot:** GitHub Actions updates a single `<!-- evalgate-pr-comment -->` comment on same-repo pull requests with the baseline-vs-candidate diff table and gate status (fork-safe guard).
 - **CI Regression Gate:** Enforces absolute metric floors, maximum allowed drop vs. a baseline run, `p95` latency budget, and average per-case cost budget — exits non-zero to fail PRs automatically.
 - **Pluggable Dense Embeddings & Reranker Hook:** Supports deterministic `$0` signed feature-hash word+char n-gram embeddings (`char_ngram`) for CI, plus stdlib HTTP clients for **Ollama** (`/api/embed`) and **OpenAI-compatible** (`/embeddings`) models — fused via **3-way RRF** (`BM25 + TF-IDF + Dense`) and an optional second-stage **reranker** (`lexical_overlap` or custom `Reranker` protocol).
 - **LLM-as-a-Judge Calibration:** Built-in `evalgate calibrate` evaluates rule-based or live LLM judges (`ollama` / `openai_compat`) against human-labeled JSONL fixtures, reporting **Cohen's kappa ($\kappa$)**, confusion matrix, precision/recall/F1, and disagreement traces.
@@ -56,6 +59,9 @@ flowchart LR
 git clone https://github.com/Santhosh-07-rog/evalgate.git
 cd evalgate
 python -m pip install -e ".[dev]"
+
+# 0. (Optional) Scaffold a brand-new client domain suite in one command
+evalgate init --name acme_healthcare
 
 # 1. Run tests & linter
 ruff check src tests
@@ -72,6 +78,9 @@ evalgate list-runs
 # 4. Compare & gate a candidate against baseline
 evalgate compare --baseline <BASE_RUN_ID> --candidate <CAND_RUN_ID>
 evalgate gate --baseline <BASE_RUN_ID> --candidate <CAND_RUN_ID> --policy configs/regression_gate.yaml
+
+# Export OTel-shaped JSONL latency spans for any run
+evalgate run --config configs/hybrid_dense_rerank.yaml --traces-out tmp/traces.jsonl
 
 # 5. Calibrate automated judge against a balanced 12-case suite (6 PASS / 6 FAIL)
 evalgate calibrate --suite datasets/acme_support/judge_suite.jsonl --judge rule
@@ -169,8 +178,8 @@ To run against a live API (OpenAI, Gemini, Groq, or vLLM), copy [`configs/openai
 - [x] FastAPI REST service & multi-stage Docker Compose stack
 - [x] Dense embedding adapters (`char_ngram`, `ollama`, `openai_compat`), 3-way Hybrid RRF, and second-stage reranker hook
 - [x] Balanced 12-case judge calibration suite (`--suite`) & interactive side-by-side A/B diff view in leaderboard
-- [ ] Run live neural LLM benchmark (`gemini` / `groq` / `ollama`) and compare cost vs. quality
-- [ ] `evalgate init` client-scaffolding CLI & OpenTelemetry trace export
+- [x] `evalgate init` client-scaffolding CLI, OTel-compatible JSONL trace export (`--traces-out`), and PR auto-comment bot
+- [ ] Run live neural LLM benchmark (`gemini` / `groq` / `ollama`) and tag `v1.0.0` release
 
 ## License
 
