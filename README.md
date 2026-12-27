@@ -2,6 +2,7 @@
 
 > **Config-driven LLM & RAG evaluation harness with retrieval metrics, groundedness checks, CI regression gates, and a zero-dependency interactive leaderboard.**
 
+[![Release](https://img.shields.io/github/v/release/Santhosh-07-rog/evalgate?color=34d399)](https://github.com/Santhosh-07-rog/evalgate/releases/tag/v1.0.0)
 [![CI](https://github.com/Santhosh-07-rog/evalgate/actions/workflows/ci.yml/badge.svg)](https://github.com/Santhosh-07-rog/evalgate/actions/workflows/ci.yml)
 [![Nightly Eval](https://github.com/Santhosh-07-rog/evalgate/actions/workflows/nightly-eval.yml/badge.svg)](https://github.com/Santhosh-07-rog/evalgate/actions/workflows/nightly-eval.yml)
 [![Live Leaderboard](https://img.shields.io/badge/leaderboard-GitHub%20Pages-0ea5e9.svg)](https://santhosh-07-rog.github.io/evalgate/)
@@ -179,7 +180,8 @@ To run against a live API (OpenAI, Gemini, Groq, or vLLM), copy [`configs/openai
 - [x] Dense embedding adapters (`char_ngram`, `ollama`, `openai_compat`), 3-way Hybrid RRF, and second-stage reranker hook
 - [x] Balanced 12-case judge calibration suite (`--suite`) & interactive side-by-side A/B diff view in leaderboard
 - [x] `evalgate init` client-scaffolding CLI, OTel-compatible JSONL trace export (`--traces-out`), and PR auto-comment bot
-- [ ] Run live neural LLM benchmark (`gemini` / `groq` / `ollama`) and tag `v1.0.0` release
+- [x] Release `v1.0.0` — see [CHANGELOG.md](CHANGELOG.md)
+- [ ] `v1.1.0`: Live neural LLM/embedding benchmark runs (`gemini` / `groq` / `ollama`) & citation-floor judge option
 
 ## License
 
